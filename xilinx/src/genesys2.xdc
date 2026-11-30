@@ -56,12 +56,12 @@ set_property -dict { PACKAGE_PIN AD12  IOSTANDARD LVDS     } [get_ports { sys_cl
 set_property -dict { PACKAGE_PIN R19   IOSTANDARD LVCMOS33 } [get_ports { sys_resetn }]; #IO_0_14 Sch=cpu_resetn
 
 ## Switches
-set_property -dict { PACKAGE_PIN G19   IOSTANDARD LVCMOS12 } [get_ports { gpio_i[0] }]; #IO_0_17 Sch=sw[0]
-set_property -dict { PACKAGE_PIN G25   IOSTANDARD LVCMOS12 } [get_ports { gpio_i[1] }]; #IO_25_16 Sch=sw[1]
-set_property -dict { PACKAGE_PIN H24   IOSTANDARD LVCMOS12 } [get_ports { gpio_i[2] }]; #IO_L19P_T3_16 Sch=sw[2]
-set_property -dict { PACKAGE_PIN K19   IOSTANDARD LVCMOS12 } [get_ports { gpio_i[3] }]; #IO_L6P_T0_17 Sch=sw[3]
-set_property -dict { PACKAGE_PIN N19   IOSTANDARD LVCMOS12 } [get_ports { fan_sw[0] }]; #IO_L19P_T3_A22_15 Sch=sw[4]
-set_property -dict { PACKAGE_PIN P19   IOSTANDARD LVCMOS12 } [get_ports { fan_sw[1] }]; #IO_25_15 Sch=sw[5]
+set_property -dict { PACKAGE_PIN G19   IOSTANDARD LVCMOS18 } [get_ports { gpio_i[0] }]; #IO_0_17 Sch=sw[0]
+set_property -dict { PACKAGE_PIN G25   IOSTANDARD LVCMOS18 } [get_ports { gpio_i[1] }]; #IO_25_16 Sch=sw[1]
+set_property -dict { PACKAGE_PIN H24   IOSTANDARD LVCMOS18 } [get_ports { gpio_i[2] }]; #IO_L19P_T3_16 Sch=sw[2]
+set_property -dict { PACKAGE_PIN K19   IOSTANDARD LVCMOS18 } [get_ports { gpio_i[3] }]; #IO_L6P_T0_17 Sch=sw[3]
+set_property -dict { PACKAGE_PIN N19   IOSTANDARD LVCMOS18 } [get_ports { fan_sw[0] }]; #IO_L19P_T3_A22_15 Sch=sw[4]
+set_property -dict { PACKAGE_PIN P19   IOSTANDARD LVCMOS18 } [get_ports { fan_sw[1] }]; #IO_25_15 Sch=sw[5]
 set_property -dict { PACKAGE_PIN P26   IOSTANDARD LVCMOS33 } [get_ports { fan_sw[2] }]; #IO_L10P_T1_D14_14 Sch=sw[6]
 set_property -dict { PACKAGE_PIN P27   IOSTANDARD LVCMOS33 } [get_ports { fetch_en_i }]; #IO_L8P_T1_D11_14 Sch=sw[7]
 
@@ -89,5 +89,35 @@ set_property -dict { PACKAGE_PIN W27   IOSTANDARD LVCMOS33 } [get_ports { jtag_t
 set_property -dict { PACKAGE_PIN W28   IOSTANDARD LVCMOS33 } [get_ports { jtag_tdo_o }]; #IO_L2N_T0_13 Sch=prog_d2/miso
 set_property -dict { PACKAGE_PIN W29   IOSTANDARD LVCMOS33 } [get_ports { jtag_tms_i }]; #IO_L4P_T0_13 Sch=prog_d3/ss
 set_property -dict { PACKAGE_PIN Y29   IOSTANDARD LVCMOS33 } [get_ports { jtag_trst_ni }]; #IO_L4N_T0_13 Sch=prog_d[4]
+
+## HyperRAM on the PULP FMC board FMC_HyperRam_4X512Mbits (needs VADJ = 1.8 V, JP6)
+set_property -dict { PACKAGE_PIN D27   IOSTANDARD LVCMOS18 } [get_ports { hyper_ck_o[0] }]; #FMC G6 Sch=fmc_la_p[00]
+set_property -dict { PACKAGE_PIN C27   IOSTANDARD LVCMOS18 } [get_ports { hyper_ck_no[0] }]; #FMC G7 Sch=fmc_la_n[00]
+set_property -dict { PACKAGE_PIN J17   IOSTANDARD LVCMOS18 } [get_ports { hyper_cs_no[0] }]; #FMC G24 Sch=fmc_la_p[22]
+set_property -dict { PACKAGE_PIN H17   IOSTANDARD LVCMOS18 } [get_ports { hyper_cs_no[1] }]; #FMC G25 Sch=fmc_la_n[22]
+set_property -dict { PACKAGE_PIN F26   IOSTANDARD LVCMOS18 } [get_ports { hyper_rwds_io[0] }]; #FMC G15 Sch=fmc_la_p[12]
+set_property -dict { PACKAGE_PIN D22   IOSTANDARD LVCMOS18 } [get_ports { hyper_reset_no[0] }]; #FMC G27 Sch=fmc_la_p[25]
+set_property -dict { PACKAGE_PIN B29   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[0] }]; #FMC G13 Sch=fmc_la_n[08]
+set_property -dict { PACKAGE_PIN C29   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[1] }]; #FMC G12 Sch=fmc_la_p[08]
+set_property -dict { PACKAGE_PIN E30   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[2] }]; #FMC G10 Sch=fmc_la_n[03]
+set_property -dict { PACKAGE_PIN E29   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[3] }]; #FMC G9 Sch=fmc_la_p[03]
+set_property -dict { PACKAGE_PIN E23   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[4] }]; #FMC G18 Sch=fmc_la_p[16]
+set_property -dict { PACKAGE_PIN D23   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[5] }]; #FMC G19 Sch=fmc_la_n[16]
+set_property -dict { PACKAGE_PIN G22   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[6] }]; #FMC G21 Sch=fmc_la_p[20]
+set_property -dict { PACKAGE_PIN F22   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[7] }]; #FMC G22 Sch=fmc_la_n[20]
+set_property -dict { PACKAGE_PIN D17   IOSTANDARD LVCMOS18 } [get_ports { hyper_ck_o[1] }]; #FMC C22 Sch=fmc_la_p[18]
+set_property -dict { PACKAGE_PIN D18   IOSTANDARD LVCMOS18 } [get_ports { hyper_ck_no[1] }]; #FMC C23 Sch=fmc_la_n[18]
+set_property -dict { PACKAGE_PIN F17   IOSTANDARD LVCMOS18 } [get_ports { hyper_cs_no[2] }]; #FMC D24 Sch=fmc_la_n[23]
+set_property -dict { PACKAGE_PIN E21   IOSTANDARD LVCMOS18 } [get_ports { hyper_cs_no[3] }]; #FMC D21 Sch=fmc_la_n[17]
+set_property -dict { PACKAGE_PIN A20   IOSTANDARD LVCMOS18 } [get_ports { hyper_rwds_io[1] }]; #FMC C26 Sch=fmc_la_p[27]
+set_property -dict { PACKAGE_PIN B24   IOSTANDARD LVCMOS18 } [get_ports { hyper_reset_no[1] }]; #FMC C19 Sch=fmc_la_n[14]
+set_property -dict { PACKAGE_PIN B30   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[8] }]; #FMC D11 Sch=fmc_la_p[05]
+set_property -dict { PACKAGE_PIN A30   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[9] }]; #FMC D12 Sch=fmc_la_n[05]
+set_property -dict { PACKAGE_PIN B28   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[10] }]; #FMC D14 Sch=fmc_la_p[09]
+set_property -dict { PACKAGE_PIN A28   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[11] }]; #FMC D15 Sch=fmc_la_n[09]
+set_property -dict { PACKAGE_PIN D29   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[12] }]; #FMC C10 Sch=fmc_la_p[06]
+set_property -dict { PACKAGE_PIN C30   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[13] }]; #FMC C11 Sch=fmc_la_n[06]
+set_property -dict { PACKAGE_PIN B27   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[14] }]; #FMC C14 Sch=fmc_la_p[10]
+set_property -dict { PACKAGE_PIN A27   IOSTANDARD LVCMOS18 } [get_ports { hyper_dq_io[15] }]; #FMC C15 Sch=fmc_la_n[10]
 
 # tclint-enable line-length, spacing

@@ -18,6 +18,7 @@
   `define USE_LEDS
   `define USE_FAN
   `define USE_VIO
+  `define USE_HYPERBUS
 `endif
 
 `ifdef TARGET_BASYS3
@@ -76,6 +77,15 @@ module croc_xilinx import croc_pkg::*; #(
 `ifdef USE_FAN
   input  logic [2:0]  fan_sw, // switch 4-6
   output logic        fan_pwm,
+`endif
+
+`ifdef USE_HYPERBUS
+  output logic [3:0]  hyper_cs_no,
+  output logic [1:0]  hyper_ck_o,
+  output logic [1:0]  hyper_ck_no,
+  output logic [1:0]  hyper_reset_no,
+  inout  wire  [1:0]  hyper_rwds_io,
+  inout  wire  [15:0] hyper_dq_io,
 `endif
 
   output logic  uart_tx_o,
@@ -261,6 +271,32 @@ module croc_xilinx import croc_pkg::*; #(
 `endif
 
 
+  //////////////
+  // HyperBus //
+  //////////////
+
+  logic [1:0][hyperbus_pkg::HyperNumChips-1:0] soc_hyper_cs_no;
+  logic [1:0]       soc_hyper_ck_o, soc_hyper_ck_no, soc_hyper_reset_no;
+  logic [1:0]       soc_hyper_rwds_o, soc_hyper_rwds_i, soc_hyper_rwds_oe_o;
+  logic [1:0][7:0]  soc_hyper_dq_o, soc_hyper_dq_i;
+  logic [1:0]       soc_hyper_dq_oe_o;
+
+`ifdef USE_HYPERBUS
+  for (genvar i = 0; i < 2; i++) begin : gen_hyper
+    assign hyper_cs_no[2*i +: 2] = soc_hyper_cs_no[i][1:0];
+    assign hyper_ck_o[i]         = soc_hyper_ck_o[i];
+    assign hyper_ck_no[i]        = soc_hyper_ck_no[i];
+    assign hyper_reset_no[i]     = soc_hyper_reset_no[i];
+    assign hyper_rwds_io[i]      = soc_hyper_rwds_oe_o[i] ? soc_hyper_rwds_o[i] : 1'bz;
+    assign soc_hyper_rwds_i[i]   = hyper_rwds_io[i];
+    assign hyper_dq_io[8*i +: 8] = soc_hyper_dq_oe_o[i] ? soc_hyper_dq_o[i] : 8'bz;
+    assign soc_hyper_dq_i[i]     = hyper_dq_io[8*i +: 8];
+  end
+`else
+  assign soc_hyper_rwds_i = '0;
+  assign soc_hyper_dq_i   = '0;
+`endif
+
   //////////////////
   // Cheshire SoC //
   //////////////////
@@ -288,7 +324,18 @@ module croc_xilinx import croc_pkg::*; #(
 
     .gpio_i          ( soc_gpio_i        ),
     .gpio_o          ( soc_gpio_o        ),
-    .gpio_out_en_o   ( soc_gpio_out_en_o )
+    .gpio_out_en_o   ( soc_gpio_out_en_o ),
+
+    .hyper_cs_no     ( soc_hyper_cs_no     ),
+    .hyper_ck_o      ( soc_hyper_ck_o      ),
+    .hyper_ck_no     ( soc_hyper_ck_no     ),
+    .hyper_rwds_o    ( soc_hyper_rwds_o    ),
+    .hyper_rwds_i    ( soc_hyper_rwds_i    ),
+    .hyper_rwds_oe_o ( soc_hyper_rwds_oe_o ),
+    .hyper_dq_i      ( soc_hyper_dq_i      ),
+    .hyper_dq_o      ( soc_hyper_dq_o      ),
+    .hyper_dq_oe_o   ( soc_hyper_dq_oe_o   ),
+    .hyper_reset_no  ( soc_hyper_reset_no  )
   );
 
 endmodule
