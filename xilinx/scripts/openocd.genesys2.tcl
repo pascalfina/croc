@@ -4,16 +4,14 @@
 #
 # OpenOCD script for Cheshire on Genesys2.
 
-adapter_khz 2000
-interface ftdi
-ftdi_vid_pid 0x0403 0x6010
-ftdi_layout_init 0x00e8 0x60eb
-ftdi_channel 0
+adapter speed 2000
+adapter driver ftdi
+ftdi vid_pid 0x0403 0x6010
+ftdi layout_init 0x00e8 0x60eb
+ftdi channel 0
 set irlen 5
 
 transport select jtag
-telnet_port disabled
-tcl_port disabled
 reset_config none
 
 set _CHIPNAME riscv
@@ -28,7 +26,7 @@ gdb_report_register_access_error enable
 riscv set_reset_timeout_sec 120
 riscv set_command_timeout_sec 120
 
-riscv set_prefer_sba off
+riscv set_mem_access sysbus
 
 # Try enabling address translation (only works for newer versions)
 if { [catch { riscv set_enable_virtual on } ] } {
@@ -37,5 +35,4 @@ if { [catch { riscv set_enable_virtual on } ] } {
 }
 
 init
-halt
 echo "Ready for Remote Connections"
