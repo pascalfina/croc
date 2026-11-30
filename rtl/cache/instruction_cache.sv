@@ -292,22 +292,14 @@ module instruction_cache #(
 
     // cache meta data flip flops
     for (genvar s = 0; s < NumSets; s++) begin : gen_meta
-        logic meta_clk;
         cache_meta_t [NumWays-1:0] meta_q;
         logic [WayIndexWidth-1:0] replace_q;
 
-        tc_clk_gating i_meta_cg (
-            .clk_i,
-            .en_i      ( set_index == s ),
-            .test_en_i ( 1'b0           ),
-            .clk_o     ( meta_clk       )
-        );
-
-        always_ff @(posedge meta_clk or negedge rst_ni) begin
+        always_ff @(posedge clk_i or negedge rst_ni) begin
             if (!rst_ni) begin
                 meta_q    <= '0;
                 replace_q <= '0;
-            end else begin
+            end else if (set_index == s) begin
                 meta_q    <= cache_meta_d;
                 replace_q <= replace_way_d;
             end
