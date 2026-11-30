@@ -105,6 +105,65 @@ add_files -norecurse -fileset [current_fileset] [list \
 ]
 
 add_files -norecurse -fileset [current_fileset] [list \
+    $ROOT/rtl/apb/apb_pkg.sv \
+]
+
+add_files -norecurse -fileset [current_fileset] [list \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_pkg.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_intf.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_atop_filter.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_burst_splitter.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_bus_compare.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_cdc_dst.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_cdc_src.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_cut.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_delayer.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_demux_simple.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_dw_downsizer.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_dw_upsizer.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_fifo.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_id_remap.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_id_prepend.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_isolate.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_join.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lite_demux.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lite_dw_converter.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lite_from_mem.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lite_join.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lite_lfsr.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lite_mailbox.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lite_mux.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lite_regs.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lite_to_apb.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lite_to_axi.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_modify_address.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_mux.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_rw_join.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_rw_split.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_serializer.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_slave_compare.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_throttle.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_to_detailed_mem.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_cdc.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_demux.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_err_slv.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_dw_converter.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_from_mem.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_id_serialize.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lfsr.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_multicut.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_to_axi_lite.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_to_mem.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_iw_converter.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_lite_xbar.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_xbar.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_to_mem_banked.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_to_mem_interleaved.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_to_mem_split.sv \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/src/axi_xp.sv \
+]
+
+add_files -norecurse -fileset [current_fileset] [list \
     $ROOT/rtl/obi/obi_pkg.sv \
     $ROOT/rtl/obi/obi_intf.sv \
     $ROOT/rtl/obi/obi_rready_converter.sv \
@@ -120,31 +179,122 @@ add_files -norecurse -fileset [current_fileset] [list \
 ]
 
 add_files -norecurse -fileset [current_fileset] [list \
-    $ROOT/rtl/apb/apb_pkg.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/reg_intf.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/vendor/lowrisc_opentitan/src/prim_subreg_arb.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/vendor/lowrisc_opentitan/src/prim_subreg_ext.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/apb_to_reg.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/axi_to_reg.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/periph_to_reg.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/reg_cdc.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/reg_demux.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/reg_err_slv.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/reg_mux.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/reg_to_apb.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/reg_to_mem.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/reg_uniform.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/reg_to_tlul.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/vendor/lowrisc_opentitan/src/prim_subreg_shadow.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/vendor/lowrisc_opentitan/src/prim_subreg.sv \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/src/axi_lite_to_reg.sv \
 ]
 
 add_files -norecurse -fileset [current_fileset] [list \
-    $ROOT/rtl/cve2/cve2_pkg.sv \
-    $ROOT/rtl/cve2/cve2_alu.sv \
-    $ROOT/rtl/cve2/cve2_branch_predict.sv \
-    $ROOT/rtl/cve2/cve2_compressed_decoder.sv \
-    $ROOT/rtl/cve2/cve2_controller.sv \
-    $ROOT/rtl/cve2/cve2_counter.sv \
-    $ROOT/rtl/cve2/cve2_csr.sv \
-    $ROOT/rtl/cve2/cve2_decoder.sv \
-    $ROOT/rtl/cve2/cve2_fetch_fifo.sv \
-    $ROOT/rtl/cve2/cve2_load_store_unit.sv \
-    $ROOT/rtl/cve2/cve2_multdiv_fast.sv \
-    $ROOT/rtl/cve2/cve2_multdiv_slow.sv \
-    $ROOT/rtl/cve2/cve2_pmp.sv \
-    $ROOT/rtl/cve2/cve2_register_file_ff.sv \
-    $ROOT/rtl/cve2/cve2_wb.sv \
-    $ROOT/rtl/cve2/cve2_cs_registers.sv \
-    $ROOT/rtl/cve2/cve2_ex_block.sv \
-    $ROOT/rtl/cve2/cve2_id_stage.sv \
-    $ROOT/rtl/cve2/cve2_prefetch_buffer.sv \
-    $ROOT/rtl/cve2/cve2_if_stage.sv \
-    $ROOT/rtl/cve2/cve2_core.sv \
+    $ROOT/rtl/vendor/hyperbus/target/xilinx/hyperbus_clk_delay.sv \
+    $ROOT/rtl/vendor/hyperbus/target/xilinx/hyperbus_rwds_delay.sv \
+]
+
+add_files -norecurse -fileset [current_fileset] [list \
+    $ROOT/rtl/vendor/hyperbus/src/regs/hyperbus_cfg_regblock_pkg.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_pkg.sv \
+    $ROOT/rtl/vendor/hyperbus/src/backend/hyperbus_tx_clk_delay.sv \
+    $ROOT/rtl/vendor/hyperbus/src/backend/hyperbus_clock_diff_out.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_write_adapter.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_read_adapter.sv \
+    $ROOT/rtl/vendor/hyperbus/src/backend/hyperbus_ddr_out.sv \
+    $ROOT/rtl/vendor/hyperbus/src/backend/hyperbus_trx.sv \
+    $ROOT/rtl/vendor/hyperbus/src/regs/hyperbus_cfg_regblock.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_cfg_regs.sv \
+    $ROOT/rtl/vendor/hyperbus/src/backend/hyperbus_phy.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_axi_frontend.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_obi_frontend.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_atomic_handler.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_midend.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_cfg_frontend.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_async_bridge.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_iso_bridge.sv \
+    $ROOT/rtl/vendor/hyperbus/src/backend/hyperbus_backend.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_synchronous.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_asynchronous.sv \
+    $ROOT/rtl/vendor/hyperbus/src/hyperbus_isochronous.sv \
+]
+
+add_files -norecurse -fileset [current_fileset] [list \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_pkg.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_ram_1p_pkg.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_util_pkg.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_mubi_pkg.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_cipher_pkg.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_count_pkg.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_pkg.sv \
+    $ROOT/ibex/rtl/ibex_pkg.sv \
+    $ROOT/ibex/rtl/ibex_cheriot_pkg.sv \
+    $ROOT/ibex/rtl/ibex_mem_ecc_pkg.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_and2.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_buf.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_clock_gating.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_clock_mux2.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_flop.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim_generic/rtl/prim_ram_1p.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_28_22_enc.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_28_22_dec.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_39_32_enc.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_39_32_dec.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_64_57_enc.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_64_57_dec.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_22_16_enc.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_22_16_dec.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_hamming_22_16_enc.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_hamming_22_16_dec.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_hamming_39_32_enc.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_secded_inv_hamming_39_32_dec.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_count.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_lfsr.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_onehot_enc.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_onehot_mux.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_fifo_sync_cnt.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_fifo_sync.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_subst_perm.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_prince.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_ram_1p_adv.sv \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl/prim_ram_1p_scr.sv \
+    $ROOT/ibex/rtl/ibex_icache.sv \
+    $ROOT/ibex/rtl/ibex_cheriot_ex.sv \
+    $ROOT/ibex/rtl/ibex_alu.sv \
+    $ROOT/ibex/rtl/ibex_branch_predict.sv \
+    $ROOT/ibex/rtl/ibex_compressed_decoder.sv \
+    $ROOT/ibex/rtl/ibex_controller.sv \
+    $ROOT/ibex/rtl/ibex_cs_registers.sv \
+    $ROOT/ibex/rtl/ibex_csr.sv \
+    $ROOT/ibex/rtl/ibex_counter.sv \
+    $ROOT/ibex/rtl/ibex_decoder.sv \
+    $ROOT/ibex/rtl/ibex_ex_block.sv \
+    $ROOT/ibex/rtl/ibex_fetch_fifo.sv \
+    $ROOT/ibex/rtl/ibex_id_stage.sv \
+    $ROOT/ibex/rtl/ibex_if_stage.sv \
+    $ROOT/ibex/rtl/ibex_load_store_unit.sv \
+    $ROOT/ibex/rtl/ibex_multdiv_fast.sv \
+    $ROOT/ibex/rtl/ibex_multdiv_slow.sv \
+    $ROOT/ibex/rtl/ibex_prefetch_buffer.sv \
+    $ROOT/ibex/rtl/ibex_pmp.sv \
+    $ROOT/ibex/rtl/ibex_wb_stage.sv \
+    $ROOT/ibex/rtl/ibex_dummy_instr.sv \
+    $ROOT/ibex/rtl/ibex_core.sv \
+    $ROOT/ibex/rtl/ibex_register_file_ff.sv \
+    $ROOT/ibex/rtl/ibex_register_file_fpga.sv \
+    $ROOT/ibex/rtl/ibex_register_file_latch.sv \
+    $ROOT/ibex/rtl/ibex_trvk.sv \
+    $ROOT/ibex/rtl/ibex_lockstep.sv \
+    $ROOT/ibex/rtl/ibex_top.sv \
 ]
 
 add_files -norecurse -fileset [current_fileset] [list \
@@ -195,6 +345,7 @@ add_files -norecurse -fileset [current_fileset] [list \
 
 add_files -norecurse -fileset [current_fileset] [list \
     $ROOT/rtl/croc_pkg.sv \
+    $ROOT/rtl/cache/cache_pkg.sv \
     $ROOT/rtl/user_pkg.sv \
     $ROOT/rtl/soc_ctrl/soc_ctrl_regs_pkg.sv \
     $ROOT/rtl/gpio/gpio_reg_pkg.sv \
@@ -210,6 +361,15 @@ add_files -norecurse -fileset [current_fileset] [list \
     $ROOT/rtl/gpio/gpio.sv \
     $ROOT/rtl/clint/clint.sv \
     $ROOT/rtl/obi_timer/obi_timer.sv \
+    $ROOT/rtl/cheriot/tag_memory.sv \
+    $ROOT/rtl/cheriot/tag_sram_crtl.sv \
+    $ROOT/rtl/cheriot/revc_bitmap_memory.sv \
+    $ROOT/rtl/obi/obi_to_reg.sv \
+    $ROOT/rtl/cache/data_cache.sv \
+    $ROOT/rtl/cache/instruction_cache.sv \
+    $ROOT/rtl/cache/cache_mem_arbiter.sv \
+    $ROOT/rtl/cache/jtag_hyperram_adapter.sv \
+    $ROOT/rtl/cache/hyperram_init.sv \
     $ROOT/rtl/croc_domain.sv \
     $ROOT/rtl/user_domain.sv \
     $ROOT/rtl/croc_soc.sv \
@@ -221,36 +381,52 @@ add_files -norecurse -fileset [current_fileset] [list \
 ]
 
 set_property include_dirs [list \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/include \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/include \
+    $ROOT/ibex/rtl \
+    $ROOT/ibex/vendor/lowrisc_ip/dv/sv/dv_utils \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl \
     $ROOT/rtl/apb/include \
+    $ROOT/rtl/cache \
     $ROOT/rtl/common_cells/include \
-    $ROOT/rtl/cve2/include \
     $ROOT/rtl/idma/include \
     $ROOT/rtl/obi/include \
+    $ROOT/rtl/vendor/hyperbus/include \
 ] [current_fileset]
 
 set_property include_dirs [list \
+    $ROOT/.bender/git/checkouts/axi-4ecab47b5e77b28c/include \
+    $ROOT/.bender/git/checkouts/register_interface-8146d26ca39e5d02/include \
+    $ROOT/ibex/rtl \
+    $ROOT/ibex/vendor/lowrisc_ip/dv/sv/dv_utils \
+    $ROOT/ibex/vendor/lowrisc_ip/ip/prim/rtl \
     $ROOT/rtl/apb/include \
+    $ROOT/rtl/cache \
     $ROOT/rtl/common_cells/include \
-    $ROOT/rtl/cve2/include \
     $ROOT/rtl/idma/include \
     $ROOT/rtl/obi/include \
+    $ROOT/rtl/vendor/hyperbus/include \
 ] [current_fileset -simset]
 
 set_property verilog_define [list \
     TARGET_FPGA \
     TARGET_GENESYS2 \
+    TARGET_HYPERBUS_DLINE \
     TARGET_SYNTHESIS \
     TARGET_VIVADO \
     TARGET_XILINX \
+    FPGA_EMUL \
     COMMON_CELLS_ASSERTS_OFF=1 \
 ] [current_fileset]
 
 set_property verilog_define [list \
     TARGET_FPGA \
     TARGET_GENESYS2 \
+    TARGET_HYPERBUS_DLINE \
     TARGET_SYNTHESIS \
     TARGET_VIVADO \
     TARGET_XILINX \
+    FPGA_EMUL \
     COMMON_CELLS_ASSERTS_OFF=1 \
 ] [current_fileset -simset]
 

@@ -104,8 +104,13 @@ package croc_pkg;
   /// to reduce routing and improve timing for your specific application.
   /// Eg. if you add something in the user_domain, you may not need connectivity to peripherals
   function automatic logic [NumXbarManagers-1:0][NumXbarSubordinates-1:0] xbar_connectivity();
-    logic [NumXbarSubordinates-1:0] idma_mask;
-    xbar_connectivity = '1; // full connectivity for all by default
+    xbar_connectivity = '1;
+    for (int m = 0; m < NumXbarManagers; m++) begin
+      xbar_connectivity[m][XbarICache]       = (m == 3);
+      xbar_connectivity[m][XbarJtagHyperram] = (m == 1);
+    end
+    xbar_connectivity[1][XbarHyperbus] = 1'b0;
+    xbar_connectivity[3][XbarHyperbus] = 1'b0;
   endfunction
 
   localparam logic [NumXbarManagers-1:0][NumXbarSubordinates-1:0] XbarConnectivity = xbar_connectivity();

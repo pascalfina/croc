@@ -264,6 +264,10 @@ module data_cache #(
                             
                             if (obi_is_cap_access_q) begin // cap store
                                 obi_rsp_o.gnt = 1'b1;
+                                obi_rsp_o.r.rid = obi_aid_q;
+                                obi_rsp_o.r.rdata = '0;
+                                obi_rsp_o.r.r_optional.ecc = ibex_mem_ecc_pkg::MemEccZeroEcc;
+                                obi_rsp_o.rvalid = 1;
                                 if (obi_req_i.req && obi_rsp_o.gnt) begin //second word already here we can already write to sram
                                     sram_req[way] = 1; 
                                     cap_store_d.upper.data    = obi_req_i.a.wdata;
@@ -276,12 +280,7 @@ module data_cache #(
                                     sram_we       = 1'b1;
                                     cache_meta_d[way].dirty = 1;
                                     
-                                    // already send first response to boi bus second in idle
                                     obi_aid_d = obi_req_i.a.aid;
-                                    obi_rsp_o.r.rid = obi_aid_q;
-                                    obi_rsp_o.r.rdata = '0;
-                                    obi_rsp_o.r.r_optional.ecc = ibex_mem_ecc_pkg::MemEccZeroEcc;
-                                    obi_rsp_o.rvalid = 1;
                                     cap_flag_d = 1;
                                     state_d = IDLE; 
                                 end
@@ -369,10 +368,6 @@ module data_cache #(
 
 
                     obi_aid_d = obi_req_i.a.aid;
-                    obi_rsp_o.r.rid = obi_aid_q;
-                    obi_rsp_o.r.rdata = '0;
-                    obi_rsp_o.r.r_optional.ecc = ibex_mem_ecc_pkg::MemEccZeroEcc;
-                    obi_rsp_o.rvalid = 1; //already write response for the first request second response in idle
                     cap_flag_d = 1;
                     state_d = IDLE; 
                 end
