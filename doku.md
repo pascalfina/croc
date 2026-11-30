@@ -22,6 +22,11 @@ logical bank is physically assembled from four `2048 x 64` SRAM macros. Thus
 the crossbar still sees two banks, while the implementation uses four physical
 macro slices per logical bank (eight macro instances in total).
 
+## FPGA (Genesys 2)
+
+To build the bitstream, flash it and run a program on the FPGA, see
+[xilinx/README.md](xilinx/README.md).
+
 ## CHERIoT Integration Status
 
 ### Debug module limitation
