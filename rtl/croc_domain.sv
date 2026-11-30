@@ -26,6 +26,9 @@ module croc_domain import croc_pkg::*; #(
   input  logic      clk_i,
   input  logic      rst_ni,
   input  logic      ref_clk_i,
+`ifdef TARGET_XILINX
+  input  logic      clk_ref200_i,
+`endif
   input  logic      testmode_i,
 
   input  logic      jtag_tck_i,
@@ -794,7 +797,7 @@ obi_to_reg #(
     .clk_sys_i(clk_i),
     .rst_sys_ni(rst_ni),
 `ifdef TARGET_XILINX
-    .clk_ref200_i(),
+    .clk_ref200_i,
 `endif
     .test_mode_i(testmode_i),
 

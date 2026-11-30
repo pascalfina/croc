@@ -20,6 +20,9 @@ module croc_soc import croc_pkg::*; #(
   input  logic clk_i,
   input  logic rst_ni,
   input  logic ref_clk_i,
+`ifdef TARGET_XILINX
+  input  logic clk_ref200_i,
+`endif
   input  logic testmode_i,
   output logic status_o,
 
@@ -86,6 +89,9 @@ croc_domain #(
   .clk_i,
   .rst_ni ( synced_rst_n ),
   .ref_clk_i,
+`ifdef TARGET_XILINX
+  .clk_ref200_i,
+`endif
   .testmode_i,
 
   .jtag_tck_i,

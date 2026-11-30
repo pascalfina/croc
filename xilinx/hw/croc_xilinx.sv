@@ -98,6 +98,7 @@ module croc_xilinx import croc_pkg::*; #(
 
   wire sys_clk;
   wire soc_clk;
+  wire clk_ref200;
 
 `ifdef USE_DIFFERENTIAL_CLOCK
   IBUFDS #(
@@ -121,6 +122,11 @@ module croc_xilinx import croc_pkg::*; #(
     .reset    ( '0 ),
     .locked   ( ),
     .clk_20   ( soc_clk )
+  );
+
+  BUFG i_bufg_clk_ref200 (
+    .I ( sys_clk    ),
+    .O ( clk_ref200 )
   );
 
   /////////////////////
@@ -310,6 +316,7 @@ module croc_xilinx import croc_pkg::*; #(
     .clk_i           ( soc_clk        ),
     .rst_ni          ( rst_n          ),
     .ref_clk_i       ( rtc_clk_q      ),
+    .clk_ref200_i    ( clk_ref200     ),
     .testmode_i      ( soc_testmode_i ),
     .status_o        ( status_o       ),
 

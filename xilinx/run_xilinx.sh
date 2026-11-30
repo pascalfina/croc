@@ -80,6 +80,7 @@ generate_flist() {
         script vivado \
         -t ${TARGET} \
         -t synthesis \
+        -t hyperbus_dline \
         -D COMMON_CELLS_ASSERTS_OFF=1 \
         >> scripts/add_sources.${TARGET}.tcl"
 
