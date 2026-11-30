@@ -30,4 +30,29 @@ riscv set_mem_access sysbus
 riscv set_enable_virt2phys off
 
 init
+
+proc hyperbus_init {} {
+    mww 0x0300C010 0x1
+    mww 0x0300C100 0x1
+    for {set chip 1} {$chip < 8} {incr chip} {
+        mww [expr {0x0300C408 + $chip * 0x40}] 0x0
+    }
+    mww 0x0300C400 0x80000000
+    mww 0x0300C404 0x80800000
+    mww 0x0300C408 0x00011800
+    mww 0x0300C40C 0x00000007
+    mww 0x0300C00C 0x2
+    set status 0
+    while {($status & 0x6) == 0} {
+        set status [lindex [read_memory 0x03000028 32 1] 0]
+    }
+    echo "HyperRAM init status: $status"
+}
+
+proc croc_run {elf} {
+    load_image $elf 0x0 elf
+    mww 0x02040000 0x1
+}
+
+hyperbus_init
 echo "Ready for Remote Connections"

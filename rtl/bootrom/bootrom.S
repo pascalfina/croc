@@ -40,7 +40,11 @@
 .globl _start
 _start:
   csrwi   mie, 8       # Enable M-mode software interrupt
+1:
   wfi                  # Sleep until interrupt
+  csrr    t0, mip
+  andi    t0, t0, 8
+  beqz    t0, 1b
   lui     t0, 0x02040  # t0 = CLINT base (0x0204_0000)
   sw      zero, 0(t0)  # Clear msip
   csrwi   mie, 0       # Disable all interrupts
