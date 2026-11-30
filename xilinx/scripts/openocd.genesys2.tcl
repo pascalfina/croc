@@ -27,6 +27,7 @@ riscv set_reset_timeout_sec 120
 riscv set_command_timeout_sec 120
 
 riscv set_mem_access sysbus
+riscv set_enable_virt2phys off
 
 init
 echo "Ready for Remote Connections"
