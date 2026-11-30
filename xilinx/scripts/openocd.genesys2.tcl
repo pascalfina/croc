@@ -49,8 +49,8 @@ proc hyperbus_init {} {
     echo "HyperRAM init status: $status"
 }
 
-proc croc_run {elf} {
-    load_image $elf 0x0 elf
+proc croc_run {ihex} {
+    load_image $ihex 0x0 ihex
     mww 0x02040000 0x1
 }
 
