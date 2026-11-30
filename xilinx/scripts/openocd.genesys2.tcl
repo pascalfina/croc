@@ -28,11 +28,5 @@ riscv set_command_timeout_sec 120
 
 riscv set_mem_access sysbus
 
-# Try enabling address translation (only works for newer versions)
-if { [catch { riscv set_enable_virtual on } ] } {
-    echo "Warning: This version of OpenOCD does not support address translation.\
-        To debug on virtual addresses, please update to the latest version."
-}
-
 init
 echo "Ready for Remote Connections"
