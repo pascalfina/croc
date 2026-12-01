@@ -718,7 +718,7 @@ obi_to_reg #(
     .AddrWidth(32),
     .LogicalBaseAddr(32'h8000_0000),
     .InitDataBytes(HyperramInitBytes),
-    .InitBurstDataBytes(1024),
+    .InitBurstDataBytes(128),
     .mem_req_t(mem_req_t),
     .mem_rsp_t(mem_rsp_t)
 

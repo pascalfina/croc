@@ -118,8 +118,3 @@ The program output appears in picocom.
 | `mdw 0x80000000` hangs | The latency is wrong. It must be 7 for the S80KS5122. |
 | No output in picocom | The wrong port is open (the PROG chip is ttyUSB1/2) or the baud rate is not 625000. |
 | Vivado segfaults in `opt_design` | This is a Vivado 2022.1 bug in the BRAM power optimisation. `impl_sys.tcl` already sets `NoBramPowerOpt` to avoid it. |
-
-## Open points
-
-- `hyperram_init` writes in 1 KiB bursts. At 20 MHz this keeps CS low for about
-  13 µs, which exceeds the maximum `tCSM` of about 4 µs.
