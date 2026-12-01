@@ -59,8 +59,11 @@ flash again after every power cycle.
 
 ```bash
 ls -l /dev/serial/by-id/          # the FT232R entry is the UART (ttyUSB0)
-picocom -b 625000 /dev/ttyUSB0    # quit with Ctrl-A Ctrl-X
+picocom -b 625000 --imap lfcrlf /dev/ttyUSB0    # quit with Ctrl-A Ctrl-X
 ```
+
+The program prints only `\n` at the end of a line. `--imap lfcrlf` adds the
+missing `\r`, so that each line starts at the left edge.
 
 ### 6. Start OpenOCD (terminal 2)
 
