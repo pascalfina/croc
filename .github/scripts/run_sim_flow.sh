@@ -10,7 +10,8 @@
 # the cached HyperRAM, so only HyperRAM-linked CHERIoT-RTOS programs are
 # simulated: every image in sw/bin/cheriot-rtos/, i.e. the upstream regression
 # suite (test-suite-*) and all Croc programs of CHERIOT_RTOS_PROJECTS in
-# sw/Makefile.
+# sw/Makefile except cache_benchmark, which needs more initialised HyperRAM
+# and runs in verilator/run_cache_perf.sh.
 # The bare-metal programs (helloworld, sw/test, sw/cheriot) and the legacy
 # tag-SRAM test are still compiled to catch build regressions, but not
 # simulated. The tag-SRAM test probes HyperRAM up to 4 MiB and the old tag-SRAM
@@ -127,7 +128,7 @@ collect_rtos_tests() {
     local found=()
 
     for hex in "$hexdir"/*.hex; do
-        [[ -f "$hex" ]] && found+=("$hex")
+        [[ -f "$hex" && "$hex" != */cache_benchmark.hex ]] && found+=("$hex")
     done
     if ! printf '%s\n' "${found[@]}" | grep -q '/test-suite-[^/]*\.hex$'; then
         echo "[ERROR] No upstream test-suite HEX files in $hexdir" >&2

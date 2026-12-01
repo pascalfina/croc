@@ -77,7 +77,8 @@ CHERIOT_RTOS_PROJECTS      ?= \
 	cheriot-rtos/producer_consumer \
 	cheriot-rtos/error_handling \
 	cheriot-rtos/memory_safety \
-	cheriot-rtos/test_cache_stress
+	cheriot-rtos/test_cache_stress \
+	cheriot-rtos/cache_benchmark
 
 
 CHERIOT_RTOS_BINDIR        ?= bin/cheriot-rtos

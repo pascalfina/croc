@@ -95,10 +95,8 @@ if [[ ${#runs[@]} -eq 0 ]]; then
 fi
 
 if [[ -z "${BENCH_HEX:-}" ]]; then
-    make -C ../sw cheriot-rtos \
-        CHERIOT_RTOS_PROJECTS=cheriot-rtos/cache_benchmark \
-        CHERIOT_RTOS_BINDIR=bin/cheriot-rtos-bench
-    bench_hex=../sw/bin/cheriot-rtos-bench/cache_benchmark.hex
+    make -C ../sw cheriot-rtos
+    bench_hex=../sw/bin/cheriot-rtos/cache_benchmark.hex
 else
     bench_hex=$BENCH_HEX
 fi

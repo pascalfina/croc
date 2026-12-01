@@ -77,7 +77,11 @@ if [[ ! -f "$NETLIST" ]]; then
 fi
 
 shopt -s nullglob
-hex_files=("$HEX_DIR"/$filter.hex)
+# cache_benchmark needs more initialised HyperRAM; see verilator/run_cache_perf.sh.
+hex_files=()
+for hex in "$HEX_DIR"/$filter.hex; do
+    [[ "$hex" != */cache_benchmark.hex ]] && hex_files+=("$hex")
+done
 shopt -u nullglob
 if [[ ${#hex_files[@]} -eq 0 ]]; then
     echo "[ERROR] No images matching '$filter.hex' in $HEX_DIR" >&2
