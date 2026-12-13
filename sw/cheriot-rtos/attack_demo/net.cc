@@ -6,7 +6,7 @@ using Debug = ConditionalDebug<true, "net">;
 
 #define WINDOW (128)
 
-static void report_stack(volatile char* arr, int i, ptraddr_t ret)
+__attribute__((noinline)) static void report_stack(volatile char* arr, int i, ptraddr_t ret)
 {
     char *sp     = (char *)__builtin_cheri_stack_get();
     char *window = (char *)__builtin_cheri_address_set(sp, (ptraddr_t)arr);
