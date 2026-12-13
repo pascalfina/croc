@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>stack</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #000; --fg: #e8e8e8; --dim: #777; --line: #3a3a3a;
+    --fill: #1f3d63; --cur: #33669e; --box: #8a8a8a; --red: #c62828;
+    --mono: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace;
+    /* Block size: as large as fits both the width (8 blocks + labels) and the
+       height (up to 7 rows + status line + send bar). */
+    --cell: clamp(36px, min(calc((100vw - 440px) / 8), calc((100vh - 310px) / 6.2)), 140px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--mono); }
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+
+  header { text-align: right; padding: 10px 16px; font-size: 12px; color: var(--dim); }
+  header.off { color: var(--red); }
+
+  main { flex: 1; display: flex; justify-content: center; padding: 8px 16px 28px; }
+  .panel { display: flex; flex-direction: column; }
+
+  #status { min-height: 3.6em; margin: 0 0 22px; padding-left: calc(140px + 16px); font-size: clamp(15px, 1.7vw, 21px); line-height: 1.5; }
+  #status .sub { color: var(--dim); }
+  #status.bad .sub { color: var(--red); }
+  #status .uart { font-size: 0.72em; overflow-wrap: anywhere; display: block; max-width: calc(var(--cell) * 8 + 200px); }
+
+  .mem { display: grid; grid-template-columns: 140px auto auto; column-gap: 16px; align-items: center; justify-content: start; }
+  .addr { color: var(--dim); font-size: 13px; text-align: right; }
+  .addrcol { align-self: stretch; display: grid; grid-auto-rows: 1fr; align-items: center; padding: 2px 0; }
+  .word { display: grid; grid-template-columns: repeat(8, var(--cell)); border-left: 1px solid var(--line); }
+  .word.top { border-top: 1px solid var(--line); }
+  .arrbox { border: 2px solid var(--box); margin-top: -1px; }
+  .arrbox .word { border-left: 0; }
+  .arrbox .word .cell:last-child { border-right: 0; }
+  .arrbox .word:last-child .cell { border-bottom: 0; }
+
+  .cell { height: calc(var(--cell) * 0.88); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+          display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9a9a9a; }
+  .hx { font-size: calc(var(--cell) * 0.33); }
+  .ch { font-size: calc(var(--cell) * 0.17); opacity: .6; min-height: 1.1em; }
+  .cell.written { background: var(--fill); color: var(--fg); }
+  .cell.current { background: var(--cur); color: #fff; outline: 2px solid var(--fg); outline-offset: 2px; position: relative; z-index: 1; }
+  .cell.oob, .cell.changed { background: var(--red); color: #fff; }
+  .cell.blocked { background: var(--red); color: #fff; }
+  .cell.blocked .hx { text-decoration: line-through 2px; }
+
+  .note { font-size: clamp(13px, 1.3vw, 16px); white-space: nowrap; }
+  .first { width: var(--cell); text-align: center; margin-top: 6px; font-size: clamp(13px, 1.3vw, 16px); white-space: nowrap; }
+  .empty { color: var(--dim); padding: 80px 0 80px calc(140px + 16px); }
+
+  .sendbar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 16px; }
+  .sendrow, .hint, details.log { max-width: 1100px; margin: 0 auto; }
+  .sendrow { display: flex; gap: 8px; flex-wrap: wrap; align-items: stretch; }
+  #payload { flex: 1 1 320px; min-width: 0; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 0; padding: 9px 10px; font: 15px var(--mono); }
+  #payload:focus { outline: none; border-color: var(--fg); }
+  button { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 0; padding: 8px 12px; font: 13px var(--mono); cursor: pointer; }
+  button:hover { border-color: var(--fg); }
+  #send { background: var(--fill); color: var(--fg); border-color: var(--cur); padding: 8px 20px; }
+  #send:disabled { opacity: .35; cursor: not-allowed; }
+  .hint { display: flex; gap: 16px; margin-top: 8px; font-size: 12px; color: var(--dim); align-items: center; flex-wrap: wrap; }
+  .hint .err { color: var(--red); }
+  .speed { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; }
+  .speed input { direction: rtl; width: 160px; accent-color: var(--fg); }   /* right = fewer ms = faster */
+  .speed output { min-width: 64px; color: var(--fg); }
+  details.log { margin-top: 8px; color: var(--dim); font-size: 12px; }
+  details.log summary { cursor: pointer; }
+  #log { font-size: 12px; line-height: 1.5; max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; }
+</style>
+</head>
+<body>
+<header id="conn"><span id="connText">connecting</span></header>
+
+<main>
+  <div class="panel">
+    <div id="status"></div>
+    <div id="stack"></div>
+  </div>
+</main>
+
+<div class="sendbar">
+  <div class="sendrow">
+    <input id="payload" spellcheck="false" autocomplete="off" placeholder="696969696969   (\x41 = raw byte)">
+    <button data-p="normal">normal</button>
+    <button data-p="fill">fill</button>
+    <button data-p="overflow">overflow</button>
+    <button data-p="ra">overwrite ra</button>
+    <button id="send">send</button>
+  </div>
+  <div class="hint"><span id="count">0 bytes</span><span class="err" id="err"></span>
+    <label class="speed">speed <input type="range" id="speed" min="50" max="1500" step="50"><output id="speedVal"></output></label></div>
+  <details class="log"><summary>uart log</summary><div id="log"></div></details>
+</div>
+
+<script>
+const ARR_LEN = 32, RA_LEN = 8, ROW = 8;
+let STEP_MS = 500;     // how long each written byte stays on screen; set by the speed slider
+try { STEP_MS = Number(localStorage.getItem("stepMs")) || STEP_MS; } catch {}
+const $ = id => document.getElementById(id);
+const st = { pkt: null, lastTx: null, dumpLen: null, arrBase: null, lastStepAt: 0 };
+
+const hex2 = v => v.toString(16).padStart(2, "0");
+const hexAddr = v => "0x" + (v >>> 0).toString(16).padStart(8, "0");
+const fromHex = s => Uint8Array.from(s.match(/../g) || [], h => parseInt(h, 16));
+const ascii = b => b === 10 ? "↵" : b >= 32 && b < 127 ? String.fromCharCode(b) : "·";
+const byteStr = b => b == null ? "??" : "0x" + hex2(b) + (b === 10 ? " '\\n'" : b >= 32 && b < 127 ? ` '${String.fromCharCode(b)}'` : "");
+const region = (off, n) => off < ARR_LEN ? "arr" : off >= n - RA_LEN ? "ra" : "saved";
+const le32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const pad = (v, w) => String(v).padStart(w, "0");
+const newPkt = len => ({ len, i: -1, first: null, cur: null, trap: null, pending: null });
+
+function raIntact(p) {
+  for (let k = p.cur.length - RA_LEN; k < p.cur.length; k++) if (p.cur[k] !== p.first[k]) return false;
+  return true;
+}
+function blockedOffset(p) {
+  if (!p.trap) return -1;
+  return p.trap.cap ? p.trap.cap.addr - p.trap.cap.base : p.i + 1;
+}
+
+function handle(ev) {
+  switch (ev.type) {
+    case "hello":
+      Object.assign(st, { pkt: null, lastTx: null, dumpLen: null, arrBase: null });
+      live = false; queue.length = 0; clearTimeout(playTimer); playTimer = null;
+      $("log").textContent = "";
+      break;
+    case "status":
+      $("conn").classList.toggle("off", !ev.connected);
+      $("connText").textContent = ev.source;
+      return;
+    case "log": return log(ev.text);
+    case "tx": st.lastTx = fromHex(ev.hex); return;
+    case "rx":
+      st.sendingUntil = 0;
+      st.pkt = newPkt(ev.len);
+      if (st.lastTx && st.lastTx.length === ev.len) st.pkt.pending = st.lastTx;
+      st.lastTx = null;
+      break;
+    case "step": {
+      const bytes = fromHex(ev.hex);
+      st.pkt ??= newPkt(null);
+      st.pkt.i++;
+      st.pkt.first ??= bytes;
+      st.pkt.cur = bytes;
+      st.dumpLen = bytes.length;
+      st.lastStepAt = Date.now();
+      break;
+    }
+    case "trap":
+      st.pkt ??= newPkt(null);
+      st.pkt.trap = ev;
+      if (ev.cap) st.arrBase = ev.cap.base;
+      break;
+  }
+  renderStatus(); renderStack(); updateSend();
+}
+
+/* Terse, debugger-style status: what was written where, plus one line when it goes wrong. */
+function renderStatus() {
+  const p = st.pkt, w = p && p.len ? String(p.len).length : 2;
+  const stepLine = (k, b) => `step ${pad(k + 1, w)}/${p.len ?? "?"}   arr[${k}] = ${esc(byteStr(b))}`;
+  let main, sub = "", bad = false;
+  if (!p) {
+    main = "waiting for packet";
+  } else if (p.trap) {
+    const off = blockedOffset(p);
+    main = stepLine(off, p.pending && off < p.pending.length ? p.pending[off] : null);
+    sub = `<span class="uart">${esc(p.trap.text || "@@TRAP " + p.trap.code)}</span>`;
+    bad = true;
+  } else if (!p.cur) {
+    main = `rx ${p.len} bytes`;
+  } else {
+    const i = p.i, n = p.cur.length, done = p.len && i + 1 >= p.len;
+    if (done && !raIntact(p)) {
+      main = `done   ${p.len}/${p.len}`;
+      sub = `return address ${hexAddr(le32(p.first, n - RA_LEN))} -> ${hexAddr(le32(p.cur, n - RA_LEN))}`;
+      bad = true;
+    } else if (done && p.len <= ARR_LEN) {
+      main = `done   ${p.len}/${p.len}`;
+    } else if (done) {
+      main = `done   ${p.len}/${p.len}`;
+      sub = `${p.len - ARR_LEN} bytes past end of arr`;
+      bad = true;
+    } else {
+      main = stepLine(i, p.cur[i]);
+      if (i >= ARR_LEN) { sub = "past end of arr"; bad = true; }
+    }
+  }
+  const el = $("status");
+  el.className = bad ? "bad" : "";
+  el.innerHTML = `<div>${main}</div><div class="sub">${sub || "&nbsp;"}</div>`;
+}
+
+function renderStack() {
+  const p = st.pkt, box = $("stack");
+  if (!p || !p.cur) {
+    box.innerHTML = `<div class="empty">${p ? "..." : "no data"}</div>`;
+    return;
+  }
+  const n = p.cur.length, blocked = blockedOffset(p);
+  const rowHtml = r => {
+    let cells = "";
+    for (let o = r * ROW; o < (r + 1) * ROW; o++) {
+      if (o >= n) { cells += "<div></div>"; continue; }
+      const reg = region(o, n), cls = ["cell"];
+      let b = p.cur[o];
+      if (o <= p.i) cls.push("written");
+      if (o <= p.i && o >= ARR_LEN && reg !== "ra") cls.push("oob");
+      if (o === p.i && !p.trap) cls.push("current");
+      if (o === blocked) {
+        cls.push("blocked");
+        if (p.pending && o < p.pending.length) b = p.pending[o];
+      }
+      if (reg === "ra" && p.cur[o] !== p.first[o]) cls.push("changed");
+      cells += `<div class="${cls.join(" ")}"><span class="hx">${hex2(b)}</span><span class="ch">${esc(ascii(b))}</span></div>`;
+    }
+    return cells;
+  };
+  const addr = r => st.arrBase ? hexAddr(st.arrBase + r * ROW) : "+0x" + hex2(r * ROW);
+  const rows = Math.ceil(n / ROW), arrRows = ARR_LEN / ROW;
+  let html = `<div class="mem">`;
+
+  for (let r = rows - 1; r >= arrRows; r--) {            // above the buffer: saved data and ra
+    const note = region(r * ROW, n) === "ra" ? `<div class="note">&lt;- return address</div>` : `<div></div>`;
+    html += `<div class="addr">${addr(r)}</div><div class="word${r === rows - 1 ? " top" : ""}">${rowHtml(r)}</div>${note}`;
+  }
+  let addrs = "", words = "";
+  for (let r = arrRows - 1; r >= 0; r--) {
+    addrs += `<div class="addr">${addr(r)}</div>`;
+    words += `<div class="word">${rowHtml(r)}</div>`;
+  }
+  html += `<div class="addrcol">${addrs}</div><div class="arrbox">${words}</div><div></div>`;
+  html += `<div></div><div class="first">^ arr[0]</div><div></div></div>`;
+  box.innerHTML = html;
+}
+
+function log(text) {
+  const el = $("log"), stick = el.scrollTop + el.clientHeight >= el.scrollHeight - 8;
+  el.textContent += (text.length > 200 ? text.slice(0, 200) + " ..." : text) + "\n";
+  if (el.textContent.length > 60000) el.textContent = el.textContent.slice(-40000);
+  if (stick) el.scrollTop = el.scrollHeight;
+}
+
+/* ---------- sending ---------- */
+function payloadBytes() {
+  const s = $("payload").value, out = [];
+  for (let k = 0; k < s.length; k++) {
+    const m = s.slice(k).match(/^\\x([0-9a-f]{2})/i);
+    if (m) { out.push(parseInt(m[1], 16)); k += 3; continue; }
+    out.push(...new TextEncoder().encode(s[k]));
+  }
+  return Uint8Array.from(out);
+}
+function updateSend() {
+  const b = payloadBytes(), n = b.length;
+  let msg = "", bad = false;
+  if (n > 127) { msg = "max 127 bytes"; bad = true; }
+  else if (n + 1 > ARR_LEN) msg = `${n + 1 - ARR_LEN} past end of arr`;
+  $("count").textContent = `${n} bytes + \\n` + (msg ? `   ${msg}` : "");
+  const p = st.pkt;
+  const busy = Date.now() < (st.sendingUntil || 0) || queue.length > 0 || playTimer !== null ||
+               (p && !p.trap && p.len && p.i + 1 < p.len && Date.now() - st.lastStepAt < 3000);
+  $("send").disabled = bad || n === 0 || busy;
+  $("send").textContent = busy ? "busy" : "send";
+}
+$("payload").oninput = updateSend;
+function setSpeed(ms) {
+  STEP_MS = ms;
+  $("speed").value = ms;
+  $("speedVal").textContent = `${ms} ms`;
+  try { localStorage.setItem("stepMs", ms); } catch {}
+}
+$("speed").oninput = e => setSpeed(Number(e.target.value));
+setSpeed(STEP_MS);
+$("payload").onkeydown = e => { if (e.key === "Enter" && !$("send").disabled) $("send").click(); };
+setInterval(updateSend, 1000);
+
+document.querySelectorAll("[data-p]").forEach(btn => btn.onclick = () => {
+  const raOff = (st.dumpLen ?? 48) - RA_LEN;
+  // Easter egg: sneak a "69" into the filler every 11 bytes without changing its length.
+  const egg = s => Array.from(s, (c, k) => k % 11 === 5 ? "6" : k % 11 === 6 ? "9" : c).join("");
+  $("payload").value = {
+    normal: "69".repeat(12),                                                   // 24 + \n, in bounds
+    fill: egg("A".repeat(ARR_LEN - 1)),                                        // + \n = exactly 32 bytes
+    overflow: egg("A".repeat(ARR_LEN) + "B".repeat(raOff - ARR_LEN) + "C".repeat(RA_LEN)),
+    ra: egg("A".repeat(ARR_LEN) + "B".repeat(raOff - ARR_LEN)) + "\\xef\\xbe\\xad\\xde",
+  }[btn.dataset.p];
+  updateSend();
+});
+
+$("send").onclick = async () => {
+  $("err").textContent = "";
+  const bytes = payloadBytes();
+  st.sendingUntil = Date.now() + 2000 + bytes.length * 30;   // until the board answers with @@RX
+  updateSend();
+  try {
+    const r = await fetch("/send", { method: "POST", headers: { "Content-Type": "application/json" },
+                                     body: JSON.stringify({ payload_hex: Array.from(bytes, hex2).join("") }) });
+    const j = await r.json();
+    if (!j.ok) { $("err").textContent = j.error; st.sendingUntil = 0; updateSend(); }
+  } catch (e) { $("err").textContent = e.message; st.sendingUntil = 0; updateSend(); }
+};
+
+// The board sends a step every 150 ms. Live packet events are replayed from a
+// queue so the stack fills visibly, one byte per STEP_MS. History sent on
+// connect (before "live") is applied at once.
+let live = false, playTimer = null;
+const queue = [];
+function pump() {
+  if (playTimer !== null) return;
+  const ev = queue.shift();
+  if (!ev) return updateSend();
+  handle(ev);
+  if (ev.type === "step") playTimer = setTimeout(() => { playTimer = null; pump(); }, STEP_MS);
+  else pump();
+}
+
+// Live connection. The server sends a ping every 5 s; a stream that stays silent
+// is reopened, because EventSource only reconnects by itself after an error.
+let es = null, openedAt = 0, lastMsg = 0;
+function connect() {
+  es?.close();
+  es = new EventSource("/events");
+  openedAt = Date.now(); lastMsg = 0;
+  es.onmessage = m => {
+    lastMsg = Date.now();
+    const ev = JSON.parse(m.data);
+    if (ev.type === "live") live = true;
+    else if (live && (ev.type === "rx" || ev.type === "step" || ev.type === "trap")) { queue.push(ev); pump(); }
+    else if (ev.type !== "ping") handle(ev);
+  };
+  es.onerror = () => { $("conn").classList.add("off"); $("connText").textContent = "dashboard server unreachable"; };
+}
+setInterval(() => {
+  if (Date.now() - (lastMsg || openedAt) > (lastMsg ? 12000 : 2500)) connect();
+}, 1000);
+connect();
+renderStatus(); renderStack(); updateSend();
+</script>
+</body>
+</html>
