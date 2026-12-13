@@ -78,9 +78,10 @@ fi
 
 shopt -s nullglob
 # cache_benchmark needs more initialised HyperRAM; see verilator/run_cache_perf.sh.
+# attack_demo waits for UART input.
 hex_files=()
 for hex in "$HEX_DIR"/$filter.hex; do
-    [[ "$hex" != */cache_benchmark.hex ]] && hex_files+=("$hex")
+    [[ "$hex" != */cache_benchmark.hex && "$hex" != */attack_demo.hex ]] && hex_files+=("$hex")
 done
 shopt -u nullglob
 if [[ ${#hex_files[@]} -eq 0 ]]; then
