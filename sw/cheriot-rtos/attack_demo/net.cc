@@ -6,6 +6,24 @@ using Debug = ConditionalDebug<true, "net">;
 
 #define WINDOW (128)
 
+extern "C" ErrorRecoveryBehaviour
+compartment_error_handler(ErrorState *frame, size_t mcause, size_t mtval)
+{
+    auto [exceptionCode, registerNumber] = CHERI::extract_cheri_mtval(mtval);
+    void **faultingRegister = frame->get_register_value(registerNumber);
+
+    if (faultingRegister != nullptr)
+    {
+        Debug::log("@@TRAP {} {} {}", exceptionCode, frame->pcc, *faultingRegister);
+    }
+    else
+    {
+        Debug::log("@@TRAP {} {}", exceptionCode, frame->pcc);
+    }
+
+    return ErrorRecoveryBehaviour::ForceUnwind;
+}
+
 __attribute__((noinline)) static void report_stack(volatile char* arr, int i, ptraddr_t ret)
 {
     char *sp     = (char *)__builtin_cheri_stack_get();

@@ -8,6 +8,7 @@
 #include <platform-uart.hh>
 #include <thread.h>
 #include <stdio.h>
+#include <cheri.hh>
 
 
 int __cheri_compartment("net") net_poll();
