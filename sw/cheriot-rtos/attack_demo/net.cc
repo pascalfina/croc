@@ -57,7 +57,7 @@ __attribute__((noinline)) static void handle_packet(char* string, int len)
         report_stack(s.buf, __builtin_cheri_tag_get(s.ptr), ret);
     }
 
-    for (size_t i = 0; i < len && i < sizeof(out); i++)
+    for (size_t i = 0; i < len; i++)
     {
         s.ptr[i] = string[i];
     }

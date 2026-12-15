@@ -244,12 +244,16 @@ class SimDevice:
                     tag = 0
                 time.sleep(0.15)
                 self._emit("net", f"@@STEP {stack.hex()} {tag} 0x{self.S_BASE:08x}")
+            # second loop in net.cc: the packet is written again through s.ptr (-> out[8])
+            out = self.S_BASE + self.OBJ_LEN
             if not tag:
                 self._emit("net", f"@@TRAP TagViolation {self.PCC} {self._ptr(stack)}")
+            elif self.cheri and len(packet) > 8:
+                cap = f"0x{out + 8:08x} (v:1 0x{out:08x}-0x{out + 8:08x} l:0x8 o:0x0 p: - RWcgml -- ---)"
+                self._emit("net", f"@@TRAP BoundsViolation {self.PCC} {cap}")
             elif not self.cheri:
-                # second loop in net.cc: the packet is written again through s.ptr
                 off = int.from_bytes(stack[self.BUF_LEN:self.BUF_LEN + 4], "little") - self.S_BASE
-                for j, b in enumerate(packet[:8]):
+                for j, b in enumerate(packet):
                     if 0 <= off + j < len(stack):
                         stack[off + j] = b
                 self._emit("net", f"@@STEP {stack.hex()} {tag} 0x{self.S_BASE:08x}")
