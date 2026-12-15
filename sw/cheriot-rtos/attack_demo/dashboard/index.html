@@ -94,7 +94,7 @@
     <button data-p="normal">normal</button>
     <button data-p="fill">fill</button>
     <button data-p="overflow">overflow</button>
-    <button data-p="forge">forge ptr</button>
+    <button data-p="forge">forge s.ptr</button>
     <button id="send">send</button>
   </div>
   <div class="hint"><span id="count">0 bytes</span><span class="err" id="err"></span>
@@ -206,7 +206,7 @@ function renderStatus() {
     main = "waiting for packet";
   } else if (p.trap) {
     const off = blockedOffset(p);
-    main = viaPtr(p) ? `write through s.ptr   ptr tag ${p.tag}` : stepLine(off, p.pending && off < p.pending.length ? p.pending[off] : null);
+    main = viaPtr(p) ? `write through s.ptr   s.ptr tag ${p.tag}` : stepLine(off, p.pending && off < p.pending.length ? p.pending[off] : null);
     sub = `<span class="uart">${esc(p.trap.text || "@@TRAP " + p.trap.code)}</span>`;
     bad = true;
   } else if (!p.cur) {
@@ -225,7 +225,7 @@ function renderStatus() {
       bad = true;
     } else {
       main = stepLine(i, p.cur[i]);
-      if (i >= ARR_LEN) { sub = i < OBJ_LEN ? `overwriting ptr   tag ${p.tag}` : "past end of s"; bad = true; }
+      if (i >= ARR_LEN) { sub = i < OBJ_LEN ? `overwriting s.ptr   tag ${p.tag}` : "past end of s"; bad = true; }
     }
   }
   const el = $("status");
@@ -244,8 +244,8 @@ function renderStack() {
   const note = r => {
     const t = [];
     if (region(r * ROW, n) === "ra") t.push("&lt;- return address");
-    if (r === ARR_LEN / ROW) t.push(`&lt;- ptr <span class="${p.tag ? "" : "bad"}">tag ${p.tag}</span>`);
-    if (tgt >= r * ROW && tgt < (r + 1) * ROW) t.push("&lt;- *ptr");
+    if (r === ARR_LEN / ROW) t.push(`&lt;- s.ptr <span class="${p.tag ? "" : "bad"}">tag ${p.tag}</span>`);
+    if (tgt >= r * ROW && tgt < (r + 1) * ROW) t.push("&lt;- *s.ptr");
     return `<div class="note">${t.join("&nbsp;&nbsp;&nbsp;")}</div>`;
   };
   const rowHtml = r => {
