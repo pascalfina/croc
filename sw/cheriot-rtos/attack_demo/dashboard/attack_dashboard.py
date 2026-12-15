@@ -13,7 +13,7 @@ Packets go to the board as hex text plus newline.
 
 Lines understood (net.cc):
     @@RX <len>                      packet received, <len> bytes
-    @@STEP <hex> <tag>              stack from s.buf[0] up to and including saved ra, tag of s.ptr
+    @@STEP <hex> <tag> <addr>       stack from s.buf[0] up to and including saved ra, tag of s.ptr, address of s.buf
     @@TRAP <code> <pcc> [<cap>]     CHERI exception caught by the error handler
 
 Close picocom first: only one program can own the serial port.
@@ -67,7 +67,8 @@ def parse_line(raw):
         hexstr = parts[0] if parts else ""
         if hexstr and len(hexstr) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]+", hexstr):
             tag = int(parts[1], 0) if len(parts) > 1 else 1
-            events.append({"type": "step", "hex": hexstr.lower(), "tag": tag})
+            base = int(parts[2], 0) if len(parts) > 2 else None
+            events.append({"type": "step", "hex": hexstr.lower(), "tag": tag, "base": base})
     elif tag == "RX":
         try:
             events.append({"type": "rx", "len": int(arg.split()[0], 0)})
@@ -203,7 +204,7 @@ class SimDevice:
     """Emulates net.cc without hardware (same output format, same timing)."""
 
     BUF_LEN, OBJ_LEN = 32, 40
-    PTR = bytes.fromhex("007900800051027c")  # made-up s.ptr = s.buf: 0x80007900, length 0x28
+    PTR = bytes.fromhex("287900802861027c")  # made-up s.ptr = out: 0x80007928, length 8
     RA = bytes.fromhex("22650080700c4f57")  # saved return capability seen on the board
     S_BASE = 0x80007900
     PCC = "0x8000659a (v:1 0x80004000-0x80006a00 l:0x2a00 o:0x0 p: G R-cgm- X- ---)"
@@ -215,7 +216,7 @@ class SimDevice:
         self.lock = threading.Lock()
         rng = random.Random(7)
         rnd = lambda n: bytes(rng.randrange(256) for _ in range(n))
-        self.initial = rnd(self.BUF_LEN) + self.PTR + rnd(8) + self.RA
+        self.initial = rnd(self.BUF_LEN) + self.PTR + rnd(8) + rnd(16) + self.RA  # s, out, saved, ra
         self.hub.set_status(True, "simulation" + ("" if cheri else " (no CHERI)"))
         threading.Thread(target=self._emit, args=("main", "Starting Demo!!"), daemon=True).start()
 
@@ -242,16 +243,16 @@ class SimDevice:
                 if self.cheri and self.BUF_LEN <= i < self.OBJ_LEN:
                     tag = 0
                 time.sleep(0.15)
-                self._emit("net", f"@@STEP {stack.hex()} {tag}")
+                self._emit("net", f"@@STEP {stack.hex()} {tag} 0x{self.S_BASE:08x}")
             if not tag:
                 self._emit("net", f"@@TRAP TagViolation {self.PCC} {self._ptr(stack)}")
             elif not self.cheri:
                 # second loop in net.cc: the packet is written again through s.ptr
                 off = int.from_bytes(stack[self.BUF_LEN:self.BUF_LEN + 4], "little") - self.S_BASE
-                for j, b in enumerate(packet):
+                for j, b in enumerate(packet[:8]):
                     if 0 <= off + j < len(stack):
                         stack[off + j] = b
-                self._emit("net", f"@@STEP {stack.hex()} {tag}")
+                self._emit("net", f"@@STEP {stack.hex()} {tag} 0x{self.S_BASE:08x}")
 
     def _ptr(self, stack):
         """s.ptr as debug.cc prints it, decoded for exponent 0 only."""

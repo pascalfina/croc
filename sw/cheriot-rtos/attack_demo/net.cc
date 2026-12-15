@@ -38,15 +38,16 @@ __attribute__((noinline)) static void report_stack(volatile char* arr, int tag, 
         off ++;
     }
     
-    Debug::log("@@STEP {} {}", (const char *)line, tag);
+    Debug::log("@@STEP {} {} {}", (const char *)line, tag, (ptraddr_t)arr);
 
 
 }
 
 __attribute__((noinline)) static void handle_packet(char* string, int len)
 {
+    volatile char out[8];
     volatile struct { char buf[32]; volatile char *ptr; } s;
-    s.ptr = s.buf;
+    s.ptr = out;
 
     for (size_t i = 0; i < len; i++)
     {
@@ -56,7 +57,7 @@ __attribute__((noinline)) static void handle_packet(char* string, int len)
         report_stack(s.buf, __builtin_cheri_tag_get(s.ptr), ret);
     }
 
-    for (size_t i = 0; i < len; i++)
+    for (size_t i = 0; i < len && i < sizeof(out); i++)
     {
         s.ptr[i] = string[i];
     }
