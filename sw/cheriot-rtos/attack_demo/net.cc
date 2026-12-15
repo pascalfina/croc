@@ -1,6 +1,6 @@
 #include "attack_demo.h"
 
-#define MAX_LENGTH (128 * sizeof(char))
+#define MAX_LENGTH (256 * sizeof(char))
 
 using Debug = ConditionalDebug<true, "net">;
 
@@ -24,7 +24,7 @@ compartment_error_handler(ErrorState *frame, size_t mcause, size_t mtval)
     return ErrorRecoveryBehaviour::ForceUnwind;
 }
 
-__attribute__((noinline)) static void report_stack(volatile char* arr, int i, ptraddr_t ret)
+__attribute__((noinline)) static void report_stack(volatile char* arr, int tag, ptraddr_t ret)
 {
     char *sp     = (char *)__builtin_cheri_stack_get();
     char *window = (char *)__builtin_cheri_address_set(sp, (ptraddr_t)arr);
@@ -38,23 +38,32 @@ __attribute__((noinline)) static void report_stack(volatile char* arr, int i, pt
         off ++;
     }
     
-    Debug::log("@@STEP {}", (const char *)line);
+    Debug::log("@@STEP {} {}", (const char *)line, tag);
 
 
 }
 
+static char out[8];
+
 __attribute__((noinline)) static void handle_packet(char* string, int len)
 {
-    volatile char arr[32]; //hmm
+    volatile struct { char buf[32]; char *dst; } s;
+    s.dst = out;
 
     for (size_t i = 0; i < len; i++)
     {
-        arr[i] = string[i];
+        s.buf[i] = string[i];
         thread_millisecond_wait(150);
         ptraddr_t ret = (ptraddr_t)__builtin_return_address(0);
-        report_stack(arr, i, ret);
+        report_stack(s.buf, __builtin_cheri_tag_get(s.dst), ret);
     }
-    
+
+    s.dst[0] = 'X';
+}
+
+static char hex(char c)
+{
+    return c <= '9' ? c - '0' : (c | 0x20) - 'a' + 10;
 }
 
 
@@ -81,6 +90,11 @@ int __cheri_compartment("net") net_poll() {
 
     } while (!(c == '\n' || c == '\r' || len >= MAX_LENGTH));
 
+    len /= 2;
+    for (int i = 0; i < len; i++)
+    {
+        input_arr[i] = hex(input_arr[2 * i]) << 4 | hex(input_arr[2 * i + 1]);
+    }
 
     Debug::log("@@RX {}", len);
     handle_packet(input_arr, len);

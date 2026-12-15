@@ -50,6 +50,7 @@
   .cell.blocked .hx { text-decoration: line-through 2px; }
 
   .note { font-size: clamp(13px, 1.3vw, 16px); white-space: nowrap; }
+  .note.bad { color: var(--red); }
   .first { width: var(--cell); text-align: center; margin-top: 6px; font-size: clamp(13px, 1.3vw, 16px); white-space: nowrap; }
   .empty { color: var(--dim); padding: 80px 0 80px calc(140px + 16px); }
 
@@ -88,7 +89,7 @@
     <button data-p="normal">normal</button>
     <button data-p="fill">fill</button>
     <button data-p="overflow">overflow</button>
-    <button data-p="ra">overwrite ra</button>
+    <button data-p="forge">forge dst</button>
     <button id="send">send</button>
   </div>
   <div class="hint"><span id="count">0 bytes</span><span class="err" id="err"></span>
@@ -97,36 +98,37 @@
 </div>
 
 <script>
-const ARR_LEN = 32, RA_LEN = 8, ROW = 8;
+const ARR_LEN = 32, OBJ_LEN = 40, RA_LEN = 8, ROW = 8;   // s.buf, bounds of s, saved ra
 let STEP_MS = 500;     // how long each written byte stays on screen; set by the speed slider
 try { STEP_MS = Number(localStorage.getItem("stepMs")) || STEP_MS; } catch {}
 const $ = id => document.getElementById(id);
-const st = { pkt: null, lastTx: null, dumpLen: null, arrBase: null, lastStepAt: 0 };
+const st = { pkt: null, lastTx: null, dumpLen: null, arrBase: null, dst0: null, lastStepAt: 0 };
 
 const hex2 = v => v.toString(16).padStart(2, "0");
 const hexAddr = v => "0x" + (v >>> 0).toString(16).padStart(8, "0");
 const fromHex = s => Uint8Array.from(s.match(/../g) || [], h => parseInt(h, 16));
 const ascii = b => b === 10 ? "↵" : b >= 32 && b < 127 ? String.fromCharCode(b) : "·";
 const byteStr = b => b == null ? "??" : "0x" + hex2(b) + (b === 10 ? " '\\n'" : b >= 32 && b < 127 ? ` '${String.fromCharCode(b)}'` : "");
-const region = (off, n) => off < ARR_LEN ? "arr" : off >= n - RA_LEN ? "ra" : "saved";
+const region = (off, n) => off < ARR_LEN ? "buf" : off < OBJ_LEN ? "dst" : off >= n - RA_LEN ? "ra" : "saved";
 const le32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
 const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
 const pad = (v, w) => String(v).padStart(w, "0");
-const newPkt = len => ({ len, i: -1, first: null, cur: null, trap: null, pending: null });
+const newPkt = len => ({ len, i: -1, first: null, cur: null, tag: 1, trap: null, pending: null });
+const isTag = p => p.trap && p.trap.code.startsWith("Tag");
 
 function raIntact(p) {
   for (let k = p.cur.length - RA_LEN; k < p.cur.length; k++) if (p.cur[k] !== p.first[k]) return false;
   return true;
 }
 function blockedOffset(p) {
-  if (!p.trap) return -1;
+  if (!p.trap || isTag(p)) return -1;
   return p.trap.cap ? p.trap.cap.addr - p.trap.cap.base : p.i + 1;
 }
 
 function handle(ev) {
   switch (ev.type) {
     case "hello":
-      Object.assign(st, { pkt: null, lastTx: null, dumpLen: null, arrBase: null });
+      Object.assign(st, { pkt: null, lastTx: null, dumpLen: null, arrBase: null, dst0: null });
       live = false; queue.length = 0; clearTimeout(playTimer); playTimer = null;
       $("log").textContent = "";
       break;
@@ -148,6 +150,8 @@ function handle(ev) {
       st.pkt.i++;
       st.pkt.first ??= bytes;
       st.pkt.cur = bytes;
+      st.pkt.tag = ev.tag ?? 1;
+      if (st.pkt.i < ARR_LEN) st.dst0 = bytes.slice(ARR_LEN, OBJ_LEN);
       st.dumpLen = bytes.length;
       st.lastStepAt = Date.now();
       break;
@@ -155,7 +159,7 @@ function handle(ev) {
     case "trap":
       st.pkt ??= newPkt(null);
       st.pkt.trap = ev;
-      if (ev.cap) st.arrBase = ev.cap.base;
+      if (ev.cap && !ev.code.startsWith("Tag")) st.arrBase = ev.cap.base;
       break;
   }
   renderStatus(); renderStack(); updateSend();
@@ -164,13 +168,13 @@ function handle(ev) {
 /* Terse, debugger-style status: what was written where, plus one line when it goes wrong. */
 function renderStatus() {
   const p = st.pkt, w = p && p.len ? String(p.len).length : 2;
-  const stepLine = (k, b) => `step ${pad(k + 1, w)}/${p.len ?? "?"}   arr[${k}] = ${esc(byteStr(b))}`;
+  const stepLine = (k, b) => `step ${pad(k + 1, w)}/${p.len ?? "?"}   s.buf[${k}] = ${esc(byteStr(b))}`;
   let main, sub = "", bad = false;
   if (!p) {
     main = "waiting for packet";
   } else if (p.trap) {
     const off = blockedOffset(p);
-    main = stepLine(off, p.pending && off < p.pending.length ? p.pending[off] : null);
+    main = off < 0 ? "s.dst[0] = 'X'   dst tag 0" : stepLine(off, p.pending && off < p.pending.length ? p.pending[off] : null);
     sub = `<span class="uart">${esc(p.trap.text || "@@TRAP " + p.trap.code)}</span>`;
     bad = true;
   } else if (!p.cur) {
@@ -185,11 +189,11 @@ function renderStatus() {
       main = `done   ${p.len}/${p.len}`;
     } else if (done) {
       main = `done   ${p.len}/${p.len}`;
-      sub = `${p.len - ARR_LEN} bytes past end of arr`;
+      sub = `${p.len - ARR_LEN} bytes past end of buf`;
       bad = true;
     } else {
       main = stepLine(i, p.cur[i]);
-      if (i >= ARR_LEN) { sub = "past end of arr"; bad = true; }
+      if (i >= ARR_LEN) { sub = i < OBJ_LEN ? `overwriting dst   tag ${p.tag}` : "past end of s"; bad = true; }
     }
   }
   const el = $("status");
@@ -211,7 +215,8 @@ function renderStack() {
       const reg = region(o, n), cls = ["cell"];
       let b = p.cur[o];
       if (o <= p.i) cls.push("written");
-      if (o <= p.i && o >= ARR_LEN && reg !== "ra") cls.push("oob");
+      if (o <= p.i && o >= OBJ_LEN && reg !== "ra") cls.push("oob");
+      if (reg === "dst" && !p.tag) cls.push("changed");
       if (o === p.i && !p.trap) cls.push("current");
       if (o === blocked) {
         cls.push("blocked");
@@ -223,20 +228,21 @@ function renderStack() {
     return cells;
   };
   const addr = r => st.arrBase ? hexAddr(st.arrBase + r * ROW) : "+0x" + hex2(r * ROW);
-  const rows = Math.ceil(n / ROW), arrRows = ARR_LEN / ROW;
+  const rows = Math.ceil(n / ROW), arrRows = OBJ_LEN / ROW;
   let html = `<div class="mem">`;
 
   for (let r = rows - 1; r >= arrRows; r--) {            // above the buffer: saved data and ra
     const note = region(r * ROW, n) === "ra" ? `<div class="note">&lt;- return address</div>` : `<div></div>`;
     html += `<div class="addr">${addr(r)}</div><div class="word${r === rows - 1 ? " top" : ""}">${rowHtml(r)}</div>${note}`;
   }
-  let addrs = "", words = "";
+  let addrs = "", words = "", notes = "";
   for (let r = arrRows - 1; r >= 0; r--) {
     addrs += `<div class="addr">${addr(r)}</div>`;
     words += `<div class="word">${rowHtml(r)}</div>`;
+    notes += r === ARR_LEN / ROW ? `<div class="note${p.tag ? "" : " bad"}">&lt;- dst   tag ${p.tag}</div>` : `<div></div>`;
   }
-  html += `<div class="addrcol">${addrs}</div><div class="arrbox">${words}</div><div></div>`;
-  html += `<div></div><div class="first">^ arr[0]</div><div></div></div>`;
+  html += `<div class="addrcol">${addrs}</div><div class="arrbox">${words}</div><div class="addrcol">${notes}</div>`;
+  html += `<div></div><div class="first">^ s.buf[0]</div><div></div></div>`;
   box.innerHTML = html;
 }
 
@@ -261,8 +267,8 @@ function updateSend() {
   const b = payloadBytes(), n = b.length;
   let msg = "", bad = false;
   if (n > 127) { msg = "max 127 bytes"; bad = true; }
-  else if (n + 1 > ARR_LEN) msg = `${n + 1 - ARR_LEN} past end of arr`;
-  $("count").textContent = `${n} bytes + \\n` + (msg ? `   ${msg}` : "");
+  else if (n > ARR_LEN) msg = `${n - ARR_LEN} past end of buf`;
+  $("count").textContent = `${n} bytes` + (msg ? `   ${msg}` : "");
   const p = st.pkt;
   const busy = Date.now() < (st.sendingUntil || 0) || queue.length > 0 || playTimer !== null ||
                (p && !p.trap && p.len && p.i + 1 < p.len && Date.now() - st.lastStepAt < 3000);
@@ -281,15 +287,22 @@ setSpeed(STEP_MS);
 $("payload").onkeydown = e => { if (e.key === "Enter" && !$("send").disabled) $("send").click(); };
 setInterval(updateSend, 1000);
 
+// s.dst with top = base + 0x100 (metadata word: base [8:0], top [17:9], exponent 0).
+function forgeDst(d) {
+  const m = le32(d, 4), f = (m & ~(0x1ff << 9)) | ((m & 0x1ff) + 0x100 & 0x1ff) << 9;
+  return [...d.slice(0, 4), f & 255, f >>> 8 & 255, f >>> 16 & 255, f >>> 24 & 255];
+}
+
 document.querySelectorAll("[data-p]").forEach(btn => btn.onclick = () => {
-  const raOff = (st.dumpLen ?? 48) - RA_LEN;
+  if (btn.dataset.p === "forge" && !st.dst0) { $("err").textContent = "send a packet first"; return; }
+  const raOff = (st.dumpLen ?? 56) - RA_LEN;
   // Easter egg: sneak a "69" into the filler every 11 bytes without changing its length.
   const egg = s => Array.from(s, (c, k) => k % 11 === 5 ? "6" : k % 11 === 6 ? "9" : c).join("");
   $("payload").value = {
     normal: "69".repeat(12),                                                   // 24 + \n, in bounds
-    fill: egg("A".repeat(ARR_LEN - 1)),                                        // + \n = exactly 32 bytes
+    fill: egg("A".repeat(ARR_LEN)),                                            // exactly 32 bytes
     overflow: egg("A".repeat(ARR_LEN) + "B".repeat(raOff - ARR_LEN) + "C".repeat(RA_LEN)),
-    ra: egg("A".repeat(ARR_LEN) + "B".repeat(raOff - ARR_LEN)) + "\\xef\\xbe\\xad\\xde",
+    forge: egg("A".repeat(ARR_LEN)) + Array.from(forgeDst(st.dst0), b => "\\x" + hex2(b)).join(""),
   }[btn.dataset.p];
   updateSend();
 });

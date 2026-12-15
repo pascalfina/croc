@@ -9,9 +9,11 @@ http://localhost:8000 and forwards packets typed in the browser to the FPGA.
     python3 attack_dashboard.py --sim              # no board: emulated firmware
     python3 attack_dashboard.py --sim --no-cheri   # emulated: same attack without CHERI
 
+Packets go to the board as hex text plus newline.
+
 Lines understood (net.cc):
-    @@RX <len>                      packet received, <len> bytes incl. the newline
-    @@STEP <hex>                    stack from arr[0] up to and including saved ra
+    @@RX <len>                      packet received, <len> bytes
+    @@STEP <hex> <tag>              stack from s.buf[0] up to and including saved ra, tag of s.dst
     @@TRAP <code> <pcc> [<cap>]     CHERI exception caught by the error handler
 
 Close picocom first: only one program can own the serial port.
@@ -35,7 +37,7 @@ CAP = re.compile(
     r"(0x[0-9a-f]+) \(v:(\d) (0x[0-9a-f]+)-(0x[0-9a-f]+) l:(0x[0-9a-f]+) o:(0x[0-9a-f]+) p: ([^)]*)\)",
     re.I,
 )
-MAX_LENGTH = 128  # net.cc MAX_LENGTH, including the terminating newline
+MAX_LENGTH = 256  # net.cc MAX_LENGTH: hex characters including the terminating newline
 INDEX_HTML = Path(__file__).with_name("index.html")
 
 
@@ -61,9 +63,11 @@ def parse_line(raw):
         return events
     tag, arg = m.group(1).upper(), m.group(2).strip()
     if tag == "STEP":
-        hexstr = arg.split()[0] if arg else ""
+        parts = arg.split()
+        hexstr = parts[0] if parts else ""
         if hexstr and len(hexstr) % 2 == 0 and re.fullmatch(r"[0-9a-fA-F]+", hexstr):
-            events.append({"type": "step", "hex": hexstr.lower()})
+            tag = int(parts[1], 0) if len(parts) > 1 else 1
+            events.append({"type": "step", "hex": hexstr.lower(), "tag": tag})
     elif tag == "RX":
         try:
             events.append({"type": "rx", "len": int(arg.split()[0], 0)})
@@ -159,8 +163,8 @@ class SerialDevice:
         self.tx = queue.Queue()
         threading.Thread(target=self._run, daemon=True).start()
 
-    def send(self, packet):
-        self.tx.put(packet)
+    def send(self, payload):
+        self.tx.put(payload.hex().encode() + b"\n")
 
     def _run(self):
         import serial  # pyserial (apt: python3-serial); handles the non-standard 625000 baud
@@ -198,10 +202,11 @@ class SerialDevice:
 class SimDevice:
     """Emulates net.cc without hardware (same output format, same timing)."""
 
-    ARR_LEN = 32
+    BUF_LEN, OBJ_LEN = 32, 40
+    DST = bytes.fromhex("187a00801840007c")  # made-up s.dst: 0x80007a18, length 8
     RA = bytes.fromhex("22650080700c4f57")  # saved return capability seen on the board
-    ARR_BASE = 0x80007908
-    PC = 0x8000659A
+    S_BASE = 0x80007900
+    PCC = "0x8000659a (v:1 0x80004000-0x80006a00 l:0x2a00 o:0x0 p: G R-cgm- X- ---)"
 
     char_delay = 0.0
 
@@ -209,7 +214,8 @@ class SimDevice:
         self.hub, self.cheri = hub, cheri
         self.lock = threading.Lock()
         rng = random.Random(7)
-        self.initial = bytes(rng.randrange(256) for _ in range(40)) + self.RA
+        rnd = lambda n: bytes(rng.randrange(256) for _ in range(n))
+        self.initial = rnd(self.BUF_LEN) + self.DST + rnd(8) + self.RA
         self.hub.set_status(True, "simulation" + ("" if cheri else " (no CHERI)"))
         threading.Thread(target=self._emit, args=("main", "Starting Demo!!"), daemon=True).start()
 
@@ -223,18 +229,31 @@ class SimDevice:
         with self.lock:
             self._emit("net", f"@@RX {len(packet)}")
             stack = bytearray(self.initial)
+            tag = 1
             for i, b in enumerate(packet):
-                if self.cheri and i >= self.ARR_LEN:
-                    addr, top = self.ARR_BASE + i, self.ARR_BASE + self.ARR_LEN
-                    pcc = f"0x{self.PC:08x} (v:1 0x80004000-0x80006a00 l:0x2a00 o:0x0 p: G R-cgm- X- ---)"
-                    cap = (f"0x{addr:08x} (v:1 0x{self.ARR_BASE:08x}-0x{top:08x} "
-                           f"l:0x{self.ARR_LEN:x} o:0x0 p: - RWcgml -- ---)")
-                    self._emit("net", f"@@TRAP BoundsViolation {pcc} {cap}")
+                if self.cheri and i >= self.OBJ_LEN:
+                    addr, top = self.S_BASE + i, self.S_BASE + self.OBJ_LEN
+                    cap = (f"0x{addr:08x} (v:1 0x{self.S_BASE:08x}-0x{top:08x} "
+                           f"l:0x{self.OBJ_LEN:x} o:0x0 p: - RWcgml -- ---)")
+                    self._emit("net", f"@@TRAP BoundsViolation {self.PCC} {cap}")
                     return
                 if i < len(stack):
                     stack[i] = b
+                if self.cheri and self.BUF_LEN <= i < self.OBJ_LEN:
+                    tag = 0
                 time.sleep(0.15)
-                self._emit("net", "@@STEP " + stack.hex())
+                self._emit("net", f"@@STEP {stack.hex()} {tag}")
+            if not tag:
+                self._emit("net", f"@@TRAP TagViolation {self.PCC} {self._dst(stack)}")
+
+    def _dst(self, stack):
+        """s.dst as debug.cc prints it, decoded for exponent 0 only."""
+        addr = int.from_bytes(stack[self.BUF_LEN:self.BUF_LEN + 4], "little")
+        meta = int.from_bytes(stack[self.BUF_LEN + 4:self.OBJ_LEN], "little")
+        b, t = meta & 0x1FF, meta >> 9 & 0x1FF
+        base = (addr & ~0x1FF) | b
+        top = (addr & ~0x1FF) + t + (0x200 if t < b else 0)
+        return f"0x{addr:08x} (v:0 0x{base:08x}-0x{top:08x} l:0x{top - base:x} o:0x0 p: - RWcgml -- ---)"
 
 
 def make_handler(hub, device):
@@ -294,15 +313,13 @@ def make_handler(hub, device):
                 payload = bytes.fromhex(body["payload_hex"])
             except (ValueError, KeyError, TypeError):
                 return self._error("invalid request")
-            if b"\n" in payload or b"\r" in payload:
-                return self._error("payload must not contain \\n or \\r, that ends the packet")
-            packet = payload + b"\n"
-            if len(packet) > MAX_LENGTH:
-                return self._error(f"max {MAX_LENGTH - 1} bytes, net.cc reads only {MAX_LENGTH}")
-            if not hub.try_begin(len(packet), len(packet) * device.char_delay):
+            chars = 2 * len(payload) + 1
+            if chars > MAX_LENGTH:
+                return self._error(f"max {(MAX_LENGTH - 1) // 2} bytes, net.cc reads only {MAX_LENGTH} hex chars")
+            if not hub.try_begin(len(payload), chars * device.char_delay):
                 return self._error("board is still busy with the last packet")
-            hub.publish({"type": "tx", "hex": packet.hex()})
-            device.send(packet)
+            hub.publish({"type": "tx", "hex": payload.hex()})
+            device.send(payload)
             self._reply(200, "application/json", b'{"ok":true}')
 
         def _error(self, msg):
