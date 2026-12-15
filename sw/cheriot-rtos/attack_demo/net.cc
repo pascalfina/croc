@@ -43,22 +43,23 @@ __attribute__((noinline)) static void report_stack(volatile char* arr, int tag, 
 
 }
 
-static char out[8];
-
 __attribute__((noinline)) static void handle_packet(char* string, int len)
 {
-    volatile struct { char buf[32]; char *dst; } s;
-    s.dst = out;
+    volatile struct { char buf[32]; volatile char *ptr; } s;
+    s.ptr = s.buf;
 
     for (size_t i = 0; i < len; i++)
     {
         s.buf[i] = string[i];
         thread_millisecond_wait(150);
         ptraddr_t ret = (ptraddr_t)__builtin_return_address(0);
-        report_stack(s.buf, __builtin_cheri_tag_get(s.dst), ret);
+        report_stack(s.buf, __builtin_cheri_tag_get(s.ptr), ret);
     }
 
-    s.dst[0] = 'X';
+    for (size_t i = 0; i < len; i++)
+    {
+        s.ptr[i] = string[i];
+    }
 }
 
 static char hex(char c)

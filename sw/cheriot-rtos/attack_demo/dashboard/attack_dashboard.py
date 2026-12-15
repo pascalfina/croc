@@ -13,7 +13,7 @@ Packets go to the board as hex text plus newline.
 
 Lines understood (net.cc):
     @@RX <len>                      packet received, <len> bytes
-    @@STEP <hex> <tag>              stack from s.buf[0] up to and including saved ra, tag of s.dst
+    @@STEP <hex> <tag>              stack from s.buf[0] up to and including saved ra, tag of s.ptr
     @@TRAP <code> <pcc> [<cap>]     CHERI exception caught by the error handler
 
 Close picocom first: only one program can own the serial port.
@@ -203,7 +203,7 @@ class SimDevice:
     """Emulates net.cc without hardware (same output format, same timing)."""
 
     BUF_LEN, OBJ_LEN = 32, 40
-    DST = bytes.fromhex("187a00801840007c")  # made-up s.dst: 0x80007a18, length 8
+    PTR = bytes.fromhex("007900800051027c")  # made-up s.ptr = s.buf: 0x80007900, length 0x28
     RA = bytes.fromhex("22650080700c4f57")  # saved return capability seen on the board
     S_BASE = 0x80007900
     PCC = "0x8000659a (v:1 0x80004000-0x80006a00 l:0x2a00 o:0x0 p: G R-cgm- X- ---)"
@@ -215,7 +215,7 @@ class SimDevice:
         self.lock = threading.Lock()
         rng = random.Random(7)
         rnd = lambda n: bytes(rng.randrange(256) for _ in range(n))
-        self.initial = rnd(self.BUF_LEN) + self.DST + rnd(8) + self.RA
+        self.initial = rnd(self.BUF_LEN) + self.PTR + rnd(8) + self.RA
         self.hub.set_status(True, "simulation" + ("" if cheri else " (no CHERI)"))
         threading.Thread(target=self._emit, args=("main", "Starting Demo!!"), daemon=True).start()
 
@@ -244,10 +244,17 @@ class SimDevice:
                 time.sleep(0.15)
                 self._emit("net", f"@@STEP {stack.hex()} {tag}")
             if not tag:
-                self._emit("net", f"@@TRAP TagViolation {self.PCC} {self._dst(stack)}")
+                self._emit("net", f"@@TRAP TagViolation {self.PCC} {self._ptr(stack)}")
+            elif not self.cheri:
+                # second loop in net.cc: the packet is written again through s.ptr
+                off = int.from_bytes(stack[self.BUF_LEN:self.BUF_LEN + 4], "little") - self.S_BASE
+                for j, b in enumerate(packet):
+                    if 0 <= off + j < len(stack):
+                        stack[off + j] = b
+                self._emit("net", f"@@STEP {stack.hex()} {tag}")
 
-    def _dst(self, stack):
-        """s.dst as debug.cc prints it, decoded for exponent 0 only."""
+    def _ptr(self, stack):
+        """s.ptr as debug.cc prints it, decoded for exponent 0 only."""
         addr = int.from_bytes(stack[self.BUF_LEN:self.BUF_LEN + 4], "little")
         meta = int.from_bytes(stack[self.BUF_LEN + 4:self.OBJ_LEN], "little")
         b, t = meta & 0x1FF, meta >> 9 & 0x1FF
