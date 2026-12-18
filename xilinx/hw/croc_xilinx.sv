@@ -179,8 +179,11 @@ module croc_xilinx import croc_pkg::*; #(
   //////////////
 
   logic  soc_rst_n;
+  logic [2:0] sw0_q;
 
-  assign soc_rst = ~sys_resetn | vio_reset;
+  always_ff @(posedge soc_clk) sw0_q <= {sw0_q[1:0], gpio_i[0]};
+
+  assign soc_rst = ~sys_resetn | vio_reset | (sw0_q[2] ^ sw0_q[1]);
 
   logic [GpioCount-1:0] soc_gpio_i;
   logic [GpioCount-1:0] soc_gpio_o;

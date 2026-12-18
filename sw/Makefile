@@ -79,7 +79,8 @@ CHERIOT_RTOS_PROJECTS      ?= \
 	cheriot-rtos/memory_safety \
 	cheriot-rtos/test_cache_stress \
 	cheriot-rtos/cache_benchmark \
-	cheriot-rtos/attack_demo
+	cheriot-rtos/attack_demo \
+	cheriot-rtos/switch_demo
 
 
 CHERIOT_RTOS_BINDIR        ?= bin/cheriot-rtos
@@ -235,7 +236,7 @@ $(BINDIR)/%.hex: $(BINDIR)/%.elf
 	$(RISCV_OBJCOPY) -O verilog $< $@
 
 # Phonies
-.PHONY: all clean compile cheriot cheriot-inline cheriot-tag-sram cheriot-rtos \
+.PHONY: all clean compile cheriot cheriot-inline cheriot-tag-sram cheriot-rtos switch-demo switch-demo-rv32 \
 	cheriot-rtos-check cheriot-rtos-build cheriot-rtos-tests \
 	$(CHERIOT_RTOS_TESTS_BUILD_TARGETS) cheriot-rtos-hello
 
@@ -345,6 +346,29 @@ $(CHERIOT_RTOS_BINDIR)/%.dump: $(CHERIOT_RTOS_BINDIR)/%.elf
 	mkdir -p $(dir $@)
 	$(CHERIOT_OBJDUMP) -D -s --print-imm-hex \
 		--start-address=0x10000000 $< > $@
+
+# RV32 build of the switch demo (CHERIoT off). The same app sources as the
+# RTOS build, compiled as plain C with the legacy GCC toolchain.
+SWITCH_DEMO_DIR  ?= cheriot-rtos/switch_demo
+SWITCH_DEMO_RV32 := $(BINDIR)/switch_demo_rv32
+SWITCH_DEMO_OBJS := $(addprefix $(BUILDDIR)/switch_demo/,main.o app1.o app2.o)
+
+switch-demo:
+	$(MAKE) cheriot-rtos CHERIOT_RTOS_PROJECTS=$(SWITCH_DEMO_DIR)
+	$(MAKE) switch-demo-rv32
+
+switch-demo-rv32: $(SWITCH_DEMO_RV32).ihex $(SWITCH_DEMO_RV32).dump
+
+$(BUILDDIR)/switch_demo/%.o: $(SWITCH_DEMO_DIR)/%.cc $(SWITCH_DEMO_DIR)/apps.h $(SWITCH_DEMO_DIR)/port.h
+	mkdir -p $(dir $@)
+	$(RISCV_CC) $(RISCV_CCFLAGS) -x c -c $< -o $@
+
+$(SWITCH_DEMO_RV32).elf: $(SWITCH_DEMO_OBJS) $(CRT0_OBJ) $(BUILDDIR)/lib/src/uart.o $(SWITCH_DEMO_DIR)/rv32.ld
+	mkdir -p $(dir $@)
+	$(RISCV_CC) -o $@ $(filter-out %.ld, $^) $(RISCV_LDFLAGS) -T$(SWITCH_DEMO_DIR)/rv32.ld
+
+$(SWITCH_DEMO_RV32).ihex: $(SWITCH_DEMO_RV32).elf
+	$(RISCV_OBJCOPY) -O ihex $< $@
 
 # The HyperRAM C test has its own startup and linker layout.
 $(CHERIOT_TAG_SRAM_BUILDDIR)/crt0.o: cheriot_tag_sram/crt0.S config.h

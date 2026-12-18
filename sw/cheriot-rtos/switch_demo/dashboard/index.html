@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cheriot switch</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #000; --fg: #e8e8e8; --dim: #777; --line: #3a3a3a;
+    --fill: #1f3d63; --cur: #33669e; --box: #8a8a8a; --red: #c62828; --gold: #e0b000;
+    --mono: "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, Menlo, monospace;
+    --cell: clamp(26px, min(3.3vw, 6.4vh), 64px);
+    --big: clamp(16px, 1.9vw, 26px);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--mono); }
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+
+  header { display: flex; align-items: center; gap: 24px; padding: 14px 24px; flex-wrap: wrap; }
+  #mode { font-size: clamp(18px, 2.4vw, 32px); padding: 6px 18px; border: 2px solid var(--line); color: var(--dim); }
+  #mode.on { background: var(--fill); border-color: var(--cur); color: #fff; }
+  #mode.off { background: var(--red); border-color: var(--red); color: #fff; }
+  .sw { display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 14px; user-select: none; }
+  .sw.click { cursor: pointer; }
+  .sw .track { width: 22px; height: 44px; border: 2px solid var(--box); position: relative; }
+  .sw .knob { position: absolute; left: 2px; right: 2px; height: 18px; background: var(--fg); top: 11px; transition: top .2s; }
+  .sw.up .knob { top: 2px; }
+  .sw.down .knob { top: 20px; }
+  #msg { color: var(--dim); font-size: 13px; }
+  #msg.err { color: var(--red); }
+  #conn { margin-left: auto; color: var(--dim); font-size: 12px; }
+  #conn.off { color: var(--red); }
+
+  main { flex: 1; display: grid; grid-template-columns: auto auto minmax(16ch, auto); gap: clamp(28px, 5vw, 96px);
+         padding: 8px 24px 24px; align-items: start; justify-content: center; }
+  h2 { font-weight: normal; color: var(--dim); font-size: 15px; margin: 0 0 14px; }
+
+  .mem { position: relative; padding-left: 80px; display: flex; flex-direction: column; gap: 14px; }
+  #arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+  #arrow path.ln { fill: none; stroke: var(--fg); stroke-width: 2.5; stroke-dasharray: 7 6; }
+  #arrow path.ln.bad { stroke: var(--red); }
+  #arrow text { fill: var(--red); font: bold 22px var(--mono); }
+  .blk { border: 2px solid var(--box); position: relative; }
+  .tag { position: absolute; top: -0.75em; left: 10px; padding: 0 6px; background: var(--bg); font-size: 13px; color: var(--dim); }
+  .code { width: calc(var(--cell) * 8 + 4px); height: calc(var(--cell) * 1.25); display: flex; align-items: center;
+          justify-content: space-between; padding: 0 14px; font-size: var(--big); }
+  .code .a, .ra { color: var(--dim); font-size: 12px; }
+  .code.target { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+  #b-bad.target { border-color: var(--red); box-shadow: 0 0 0 2px var(--red); color: var(--red); }
+  .gap { color: var(--dim); padding-left: calc(var(--cell) * 4); line-height: 1; }
+  .row { display: flex; align-items: center; }
+  .row .ra { margin-left: 12px; width: 0; white-space: nowrap; }
+  .cell { width: var(--cell); height: var(--cell); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+          display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9a9a9a; }
+  .row .cell:last-of-type { border-right: 0; }
+  .rows .row:last-child .cell { border-bottom: 0; }
+  #b-ptr .cell { border-bottom: 0; }
+  .hx { font-size: calc(var(--cell) * 0.36); }
+  .ch { font-size: calc(var(--cell) * 0.2); opacity: .6; min-height: 1.1em; }
+  .cell.written { background: var(--fill); color: var(--fg); }
+  .cell.current { background: var(--cur); color: #fff; outline: 2px solid var(--fg); outline-offset: 2px; position: relative; z-index: 1; }
+  .cell.changed { background: var(--red); color: #fff; }
+  .meta { width: calc(var(--cell) * 4); height: var(--cell); display: flex; align-items: center; justify-content: center;
+          color: var(--dim); font-size: 12px; border-left: 1px dashed var(--line); }
+  .pv { margin-left: 12px; font-size: 13px; white-space: nowrap; width: 0; }
+  #b-ptr { width: calc(var(--cell) * 8 + 4px); }
+  .wall { width: calc(var(--cell) * 8 + 4px); border-top: 5px solid var(--red); margin: -6px 0 -4px; position: relative; }
+  .wall span { position: absolute; right: 0; top: 4px; color: var(--red); font-size: 13px; }
+  .wall[hidden] { display: none; }
+
+  .time { list-style: none; margin: 0; padding: 0 0 0 28px; position: relative; }
+  .time::before { content: ""; position: absolute; left: 7px; top: 6px; bottom: -6px; border-left: 2px solid var(--box); }
+  .time::after { content: ""; position: absolute; left: 2px; bottom: -18px; border: 6px solid transparent; border-top: 12px solid var(--box); }
+  .time li { font-size: var(--big); padding: 10px 16px; margin-bottom: 18px; color: var(--dim); border: 2px solid transparent; white-space: nowrap; }
+  .time li.done { color: var(--fg); opacity: .5; }
+  .time li.now { color: #fff; border-color: var(--fg); background: var(--fill); }
+
+  #uart { margin: 0; min-height: 7.2em; border: 2px solid var(--box); padding: 18px 24px; white-space: pre;
+          font: clamp(18px, 2.6vw, 40px)/1.15 var(--mono); }
+  #uart.bad { color: var(--red); border-color: var(--red); }
+
+  .sendbar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 24px; }
+  .sendrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  button { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 0; padding: 9px 18px; font: 14px var(--mono); cursor: pointer; }
+  button:hover { border-color: var(--fg); }
+  button:disabled { opacity: .35; cursor: not-allowed; }
+  #exploit { background: var(--fill); border-color: var(--cur); }
+  #tx { color: var(--dim); font-size: 12px; overflow-wrap: anywhere; }
+  #err { color: var(--red); font-size: 12px; }
+  details.log { margin-top: 8px; color: var(--dim); font-size: 12px; }
+  details.log summary { cursor: pointer; }
+  #log { line-height: 1.5; max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; justify-content: stretch; }
+    .mem { padding-left: 56px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div id="mode">CHERIoT</div>
+  <div id="sw" class="sw"><div class="track"><div class="knob"></div></div>SW0</div>
+  <span id="msg"></span>
+  <span id="conn">connecting</span>
+</header>
+
+<main>
+  <section>
+    <h2>mem</h2>
+    <div class="mem" id="mem">
+      <svg id="arrow"></svg>
+      <div class="blk code" id="b-cat"><span class="tag">app1</span><b>CAT</b><span class="a" id="a-cat"></span></div>
+      <div class="blk code" id="b-bad"><span class="tag">app1</span><b>BAD</b><span class="a" id="a-bad"></span></div>
+      <div class="gap">⋮</div>
+      <div class="blk" id="b-ptr"><span class="tag">ptr</span><div class="row" id="ptrrow"></div></div>
+      <div class="wall" id="wall" hidden><span id="wallText"></span></div>
+      <div class="blk" id="b-buf"><span class="tag">Rec. Buf</span><div class="rows" id="bufrows"></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Zeit</h2>
+    <ol class="time" id="time">
+      <li data-p="app1_init">App 1 Init</li>
+      <li data-p="app2_init">App 2 Init</li>
+      <li data-p="app2_packet">App 2 Packet</li>
+      <li data-p="app1_run">App 1 Run</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>UART</h2>
+    <pre id="uart"></pre>
+  </section>
+</main>
+
+<div class="sendbar">
+  <div class="sendrow">
+    <button id="pkt">packet</button>
+    <button id="exploit">exploit</button>
+    <span id="tx"></span>
+    <span id="err"></span>
+  </div>
+  <details class="log"><summary>uart log</summary><div id="log"></div></details>
+</div>
+
+<script>
+const REC = 32, PHASES = ["app1_init", "app2_init", "app2_packet", "app1_run"];
+const CAUSE = { 1: "BoundsViolation", 2: "TagViolation", 3: "SealViolation", 0x11: "PermitExecuteViolation",
+                0x12: "PermitLoadViolation", 0x13: "PermitStoreViolation" };
+const $ = id => document.getElementById(id);
+const hex2 = v => v.toString(16).padStart(2, "0");
+const hexAddr = v => "0x" + (v >>> 0).toString(16).padStart(8, "0");
+const le32 = b => (b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24) >>> 0;
+const bytes32 = v => [v & 255, v >>> 8 & 255, v >>> 16 & 255, v >>> 24 & 255];
+const ascii = b => b >= 32 && b < 127 ? String.fromCharCode(b) : "·";
+const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+// g: live state of the board; st: what is on screen (lags behind while a result is held)
+const g = { sim: false, live: false, board: "loading", msg: "", mode: null, sw: null, phase: null, pending: false, map: null };
+const fresh = () => ({ map: null, buf: null, phase: null, cells: Array(REC).fill(null), ptr0: null, ptr: null,
+                       ptrNow: null, cur: -1, trap: null, out: null, lines: [] });
+let st = fresh();
+
+// Display queue. After app1 ran, the result stays on screen until the next packet is sent.
+const queue = [];
+let timer = null, hold = false;
+
+function reset() {
+  queue.length = 0; clearTimeout(timer); timer = null; hold = false;
+  st = fresh(); g.phase = null; g.pending = false;
+}
+
+function pump() {
+  if (timer) return;
+  while (queue.length) {
+    const ev = queue[0];
+    if (hold && ev.type === "phase" && ev.args[0] === "app1_init") break;
+    queue.shift();
+    apply(ev);
+    if (g.live && ev.type === "phase") {
+      timer = setTimeout(() => { timer = null; pump(); }, 350);
+      break;
+    }
+  }
+  render();
+}
+
+function release() { hold = false; pump(); }
+
+function apply(ev) {
+  const a = ev.args || [];
+  switch (ev.type) {
+    case "phase":
+      if (a[0] === "app1_init") st = Object.assign(fresh(), { map: st.map, buf: st.buf });
+      st.phase = a[0];
+      break;
+    case "map":
+      st.map = { cat: a[0], bad: a[1], ptr: a[2], plen: a[3] };
+      st.ptr0 = bytes32(a[0]); st.ptr = st.ptr0.slice(); st.ptrNow = a[0];
+      break;
+    case "buf":
+      st.buf = { addr: a[0], len: a[1] };
+      break;
+    case "w": {
+      const [i, b] = a;
+      st.cur = i;
+      if (i < REC) st.cells[i] = b;
+      const k = st.map && st.buf ? st.buf.addr + i - st.map.ptr : -1;
+      if (k >= 0 && k < 4 && st.ptr) { st.ptr[k] = b; st.ptrNow = le32(st.ptr); }
+      break;
+    }
+    case "ptr": st.ptrNow = a[0]; break;
+    case "trap": st.trap = { code: a[0], addr: a[2], base: a[3], len: a[4] }; break;
+    case "out": st.out = a[0]; st.lines = []; hold = true; break;
+    case "uart": if (st.out) st.lines.push(ev.text); break;
+  }
+}
+
+function onEvent(ev) {
+  switch (ev.type) {
+    case "ping": return;
+    case "hello": g.sim = ev.sim; g.live = false; reset(); $("log").textContent = ""; break;
+    case "live": g.live = true; break;
+    case "status": $("conn").textContent = ev.source; $("conn").className = ev.connected ? "" : "off"; return;
+    case "log": addLog(ev.text); return;
+    case "board":
+      g.board = ev.state; g.msg = ev.msg || "";
+      if (ev.mode) g.mode = ev.mode;
+      if (ev.sw != null) g.sw = ev.sw;
+      if (ev.state === "loading") reset();
+      break;
+    case "mode": g.mode = ev.args[0]; reset(); break;
+    case "tx": g.pending = true; $("tx").textContent = "tx " + ev.hex.match(/../g).join(" "); release(); break;
+    case "phase": g.phase = ev.args[0]; g.pending = false; queue.push(ev); pump(); break;
+    case "map": g.map = { cat: ev.args[0], bad: ev.args[1] }; queue.push(ev); pump(); break;
+    default: queue.push(ev); pump(); return;
+  }
+  render();
+}
+
+function target() {
+  if (!st.map || st.ptrNow == null) return null;
+  return st.ptrNow === st.map.cat ? "cat" : st.ptrNow === st.map.bad ? "bad" : "?";
+}
+
+function cell(v, cls) {
+  return `<div class="cell ${cls}"><span class="hx">${v == null ? "··" : hex2(v)}</span>` +
+         `<span class="ch">${v == null ? "" : esc(ascii(v))}</span></div>`;
+}
+
+function render() {
+  const running = g.board === "running", cheri = g.mode === "cheri";
+  const mode = $("mode");
+  mode.textContent = running ? (g.mode ? (cheri ? "CHERIoT ON" : "CHERIoT OFF") : "CHERIoT ?") : g.board === "error" ? "error" : "loading";
+  mode.className = running && g.mode ? (cheri ? "on" : "off") : "";
+  $("msg").textContent = running ? "" : g.msg;
+  $("msg").className = g.board === "error" ? "err" : "";
+  $("sw").className = "sw" + (g.sw == null ? "" : g.sw ? " up" : " down") + (g.sim ? " click" : "");
+
+  const m = st.map, b = st.buf, tgt = target();
+  $("a-cat").textContent = m ? hexAddr(m.cat) : "";
+  $("a-bad").textContent = m ? hexAddr(m.bad) : "";
+  $("b-cat").classList.toggle("target", tgt === "cat");
+  $("b-bad").classList.toggle("target", tgt === "bad");
+  $("b-buf").querySelector(".tag").textContent = cheri ? "Rec. Buf  (app2)" : "Rec. Buf";
+  $("b-ptr").querySelector(".tag").textContent = cheri ? "ptr  (app1)" : "ptr";
+
+  const p = st.ptr || [null, null, null, null];
+  $("ptrrow").innerHTML = p.map((v, k) => cell(v, st.ptr0 && v !== st.ptr0[k] ? "changed" : "")).join("") +
+    (cheri ? `<div class="meta">+ cap meta, tag</div>` : `<div class="meta" style="border:0"></div>`) +
+    `<span class="pv">${m ? `<span class="ra">${hexAddr(m.ptr)}</span>` : ""}</span>`;
+
+  let rows = "";
+  for (let r = REC / 8 - 1; r >= 0; r--) {
+    rows += `<div class="row">`;
+    for (let c = 0; c < 8; c++) {
+      const i = r * 8 + c, v = st.cells[i];
+      rows += cell(v, v == null ? "" : i === st.cur ? "written current" : "written");
+    }
+    rows += `<span class="ra">${b ? hexAddr(b.addr + r * 8) : ""}</span></div>`;
+  }
+  $("bufrows").innerHTML = rows;
+
+  $("wall").hidden = !st.trap;
+  if (st.trap) $("wallText").textContent = CAUSE[st.trap.code] || "trap " + hexAddr(st.trap.code);
+
+  const idx = PHASES.indexOf(st.phase);
+  for (const li of $("time").children) {
+    const i = PHASES.indexOf(li.dataset.p);
+    li.className = i === idx ? "now" : i < idx ? "done" : "";
+  }
+
+  $("uart").textContent = st.lines.join("\n");
+  $("uart").className = st.out === "bad" ? "bad" : "";
+
+  const ready = running && g.phase === "app2_packet" && !g.pending;
+  $("pkt").disabled = !ready;
+  $("exploit").disabled = !ready || !g.map;
+
+  requestAnimationFrame(drawArrow);
+}
+
+function drawArrow() {
+  const svg = $("arrow"), tgt = target();
+  if (!tgt) { svg.innerHTML = ""; return; }
+  const R = $("mem").getBoundingClientRect(), P = $("b-ptr").getBoundingClientRect();
+  const x0 = P.left - R.left, y0 = P.top - R.top + P.height / 2;
+  let x1, y1, extra = "";
+  if (tgt === "?") {
+    x1 = x0 - 46; y1 = y0 - 70;
+    extra = `<text x="${x1 - 22}" y="${y1 - 6}">?</text>`;
+  } else {
+    const T = $("b-" + tgt).getBoundingClientRect();
+    x1 = T.left - R.left; y1 = T.top - R.top + T.height / 2;
+  }
+  const bend = Math.min(70, x0 - 6), cls = tgt === "cat" ? "ln" : "ln bad";
+  const color = tgt === "cat" ? "var(--fg)" : "var(--red)";
+  svg.innerHTML =
+    `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">` +
+    `<path d="M0,0 L10,5 L0,10 z" style="fill:${color}"/></marker></defs>` +
+    `<path class="${cls}" d="M${x0},${y0} C${x0 - bend},${y0} ${x1 - bend},${y1} ${x1},${y1}" marker-end="url(#ah)"/>` + extra;
+}
+
+function addLog(text) {
+  const log = $("log"), stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 4;
+  log.textContent += text + "\n";
+  if (log.textContent.length > 60000) log.textContent = log.textContent.slice(-40000);
+  if (stick) log.scrollTop = log.scrollHeight;
+}
+
+async function post(path, body) {
+  $("err").textContent = "";
+  try {
+    const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+    const j = await r.json();
+    if (!j.ok) $("err").textContent = j.error;
+  } catch (e) {
+    $("err").textContent = String(e);
+  }
+}
+
+const send = bytes => post("/send", { payload_hex: bytes.map(hex2).join("") });
+$("pkt").onclick = () => send(Array.from("hello", c => c.charCodeAt(0)));
+$("exploit").onclick = () => send([...Array(REC).fill(0x41), ...bytes32(g.map.bad)]);
+$("sw").onclick = () => { if (g.sim) post("/switch"); };
+addEventListener("resize", () => requestAnimationFrame(drawArrow));
+
+function connect() {
+  const es = new EventSource("/events");
+  es.onmessage = m => onEvent(JSON.parse(m.data));
+  es.onerror = () => { $("conn").textContent = "reconnecting"; $("conn").className = "off"; };
+}
+render();
+connect();
+</script>
+</body>
+</html>
