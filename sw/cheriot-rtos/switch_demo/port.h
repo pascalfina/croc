@@ -86,13 +86,33 @@ static inline void print(const char *s)
 	}
 }
 
-static inline void hex(uint32_t v)
+static inline void hexn(uint32_t v, int digits)
 {
 	print("0x");
-	for (int i = 28; i >= 0; i -= 4)
+	for (int i = 4 * digits - 4; i >= 0; i -= 4)
 	{
 		put("0123456789abcdef"[(v >> i) & 15]);
 	}
+}
+
+static inline void hex(uint32_t v)
+{
+	hexn(v, 8);
+}
+
+// v < 100, no division (rv32i has none)
+static inline void dec(uint32_t v)
+{
+	char tens = '0';
+	for (; v >= 10; v -= 10)
+	{
+		tens++;
+	}
+	if (tens > '0')
+	{
+		put(tens);
+	}
+	put('0' + v);
 }
 
 static inline void nl(void)

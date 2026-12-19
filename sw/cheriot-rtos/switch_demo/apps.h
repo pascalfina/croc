@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: SHL-0.51
 //
 // Two apps from different vendors on one device:
-//   app1 keeps a function pointer (ptr -> cat) and calls it later
+//   app1 keeps a function pointer (ptr -> good) and calls it later
 //   app2 receives packets into rec_buf[32] and copies them without a length check
 
 #pragma once

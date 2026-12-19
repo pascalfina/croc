@@ -17,16 +17,19 @@ the new switch position. The CPU RESET button works the same way.
 
 Close picocom and stop your own OpenOCD first: this script owns the UART and JTAG.
 
-Lines understood (main.cc, app1.cc, app2.cc):
-    @@MODE cheri|rv32
-    @@PHASE app1_init|app2_init|app2_packet|app1_run
-    @@MAP <cat> <bad> <&ptr> <sizeof ptr>
-    @@BUF <rec_buf> <len>
-    @@RX <len>
-    @@W <i> <byte>                      rec_buf[i] = byte, i >= len is past the end
-    @@PTR <ptr>                         the value app1 is about to call
-    @@OUT cat|bad                       followed by the ASCII art
-    @@TRAP <cause> <pcc> [<addr> <base> <length>]
+Every UART line is shown in the UART window. These ones also drive the picture
+(main.cc, app1.cc, app2.cc):
+    CHERIoT on|off
+    main: app1_init()|app2_init()|app2_packet()|app1_run()
+    app1: good() @ <addr>
+    app1: bad()  @ <addr>
+    app1: ptr    @ <&ptr> = <ptr>
+    app1: ptr.<field> = <value>         CHERIoT only: tag, base, len, otype, perms
+    app2: rec_buf @ <addr>, <len> bytes
+    app2: rec_buf[<i>] = <byte>         i >= len is past the end
+    app2: CHERI <cause>                 CHERIoT only: the overflow trapped
+    app1: ptr() -> <ptr>                the value app1 is about to call
+    app1: good()|bad()                  followed by the ASCII art
 """
 
 import argparse
@@ -42,31 +45,38 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
-TAG = re.compile(r"@@(\w+)\s*(.*)$")
-INTS = {"MAP", "BUF", "RX", "W", "PTR", "TRAP"}
+NUM = re.compile(r"0x[0-9a-fA-F]+|\d+")
+RULES = [(kind, re.compile(rx)) for kind, rx in (
+    ("mode", r"CHERIoT (on|off)"),
+    ("phase", r"main: (app\d_\w+)\(\)"),
+    ("fn", r"app1: (good|bad)\(\) +@ (\S+)"),
+    ("map", r"app1: ptr +@ (\S+) = (\S+)"),
+    ("cap", r"app1: ptr\.(\w+) += (.*)"),
+    ("buf", r"app2: rec_buf @ (\S+), (\d+) bytes"),
+    ("w", r"app2: rec_buf\[(\d+)\] = (\S+)"),
+    ("ptr", r"app1: ptr\(\) -> (\S+)"),
+    ("out", r"app1: (good|bad)\(\)"),
+    ("trap", r"app2: CHERI (\S+)"),
+)]
 MAX_PKT = 64  # app2.cc MAX_PKT
 INDEX_HTML = Path(__file__).with_name("index.html")
 
 GPIO_EN, GPIO_IN = 0x03005080, 0x03005100
 
-CAT_ART = ["  /\\_/\\", " ( o.o )", "  > ^ <", " /|   |\\", "(_|   |_)"]
+CAT_ART = ["  /\\_/\\", " ( ^.^ )", "  > w <", " /|   |\\", "(_|   |_)"]
 SKULL_ART = ["   _____", "  /     \\", " | () () |", "  \\  ^  /", "   |||||"]
 
 
 def parse_line(raw):
-    """Turn one UART line into a log event plus, for @@ lines, the parsed event."""
+    """One UART line as an event; lines matching RULES carry their parsed args as well."""
     text = ANSI.sub("", raw).rstrip("\r\n")
-    log = {"type": "log", "text": text}
-    m = TAG.search(text)
-    if not m:
-        return [log, {"type": "uart", "text": text}]
-    tag, args = m.group(1).upper(), m.group(2).split()
-    if tag in INTS:
-        try:
-            args = [int(a, 0) for a in args]
-        except ValueError:
-            return [log]
-    return [log, {"type": tag.lower(), "args": args}]
+    for kind, rx in RULES:
+        m = rx.fullmatch(text)
+        if m:
+            args = [a.strip() for a in m.groups()]
+            args = [(int(a, 16) if a.startswith("0x") else int(a)) if NUM.fullmatch(a) else a for a in args]
+            return {"type": kind, "args": args, "text": text}
+    return {"type": "uart", "text": text}
 
 
 class Hub:
@@ -98,8 +108,7 @@ class Hub:
             self._fanout(event)
 
     def line(self, raw):
-        for event in parse_line(raw):
-            self.publish(event)
+        self.publish(parse_line(raw))
 
     def set_status(self, connected, source):
         with self.lock:
@@ -241,13 +250,21 @@ class Board:
         threading.Thread(target=self._pump, args=(self.proc, ready), daemon=True).start()
         if not ready.wait(60) or self.proc.poll() is not None:
             raise RuntimeError("OpenOCD did not start: " + " | ".join(list(self.out)[-3:]))
-        self.sock = socket.create_connection(("127.0.0.1", self.tcl_port), timeout=5)
+        # OpenOCD opens the TCL port only after its config script ("Ready ...") has finished.
+        for _ in range(50):
+            try:
+                self.sock = socket.create_connection(("127.0.0.1", self.tcl_port), timeout=5)
+                return
+            except ConnectionRefusedError:
+                time.sleep(0.2)
+        raise RuntimeError(f"OpenOCD TCL port {self.tcl_port} not reachable")
 
     def _pump(self, proc, ready):
         for line in proc.stdout:
             line = line.rstrip()
             self.out.append(line)
-            print("openocd:", line)
+            if not re.fullmatch(r"(0x[0-9a-fA-F]+\s*)+", line):  # OpenOCD echoes our SW0 polls
+                print("openocd:", line)
             if "Ready for Remote Connections" in line:
                 ready.set()
         ready.set()  # exited: let _start report it
@@ -285,9 +302,10 @@ class SimDevice:
     """Emulates both firmware builds without hardware; the browser flips SW0."""
 
     ADDR = {
-        "cheri": {"cat": 0x80006A10, "bad": 0x80006A48, "ptr": 0x80007C10, "plen": 8, "buf": 0x80007D20},
-        "rv32": {"cat": 0x80000254, "bad": 0x80000290, "ptr": 0x80000A20, "plen": 4, "buf": 0x80000A00},
+        "cheri": {"good": 0x80006A10, "bad": 0x80006A48, "ptr": 0x80007C10, "buf": 0x80007D20},
+        "rv32": {"good": 0x80000254, "bad": 0x80000290, "ptr": 0x80000A20, "buf": 0x80000A00},
     }
+    CAP = ["tag   = 1", "base  = 0x80006a00", "len   = 0x00000200", "otype = 0x0", "perms = GL LG LM LD MC EX "]
     char_delay = 0.0
 
     def __init__(self, hub):
@@ -323,15 +341,19 @@ class SimDevice:
             self.packets.get_nowait()
         self.hub.board("running", mode, self.sw)
         a, cheri = self.ADDR[mode], mode == "cheri"
-        emit(f"@@MODE {mode}")
+        emit(f"CHERIoT {'on' if cheri else 'off'}")
         while alive():
-            emit("@@PHASE app1_init")
-            emit(f"@@MAP 0x{a['cat']:08x} 0x{a['bad']:08x} 0x{a['ptr']:08x} 0x{a['plen']:08x}")
+            emit("main: app1_init()")
+            emit(f"app1: good() @ 0x{a['good']:08x}")
+            emit(f"app1: bad()  @ 0x{a['bad']:08x}")
+            emit(f"app1: ptr    @ 0x{a['ptr']:08x} = 0x{a['good']:08x}")
+            for s in self.CAP if cheri else ():
+                emit("app1: ptr." + s)
             sleep(0.4)
-            emit("@@PHASE app2_init")
-            emit(f"@@BUF 0x{a['buf']:08x} 0x00000020")
+            emit("main: app2_init()")
+            emit(f"app2: rec_buf @ 0x{a['buf']:08x}, 32 bytes")
             sleep(0.4)
-            emit("@@PHASE app2_packet")
+            emit("main: app2_packet()")
             pkt = None
             while alive() and pkt is None:
                 try:
@@ -340,27 +362,30 @@ class SimDevice:
                     pass
             if not alive():
                 return
-            emit(f"@@RX 0x{len(pkt):08x}")
-            ptr = bytearray(a["cat"].to_bytes(4, "little"))
+            emit(f"app2: rx {len(pkt)} bytes")
+            ptr = bytearray(a["good"].to_bytes(4, "little"))
             for i, b in enumerate(pkt):
                 if cheri and i >= 32:
-                    emit(f"@@TRAP 0x00000001 0x80006b3a 0x{a['buf'] + i:08x} 0x{a['buf']:08x} 0x00000020")
+                    emit("app2: CHERI BoundsViolation")
+                    emit(f"app2: cap.addr = 0x{a['buf'] + i:08x}")
+                    emit(f"app2: cap.base = 0x{a['buf']:08x}")
+                    emit("app2: cap.len  = 0x00000020")
                     break
                 if 32 <= i < 36:
                     ptr[i - 32] = b
-                emit(f"@@W 0x{i:08x} 0x{b:08x}")
+                emit(f"app2: rec_buf[{i}] = 0x{b:02x}")
                 if not sleep(0.15):
                     return
             sleep(0.4)
-            emit("@@PHASE app1_run")
+            emit("main: app1_run()")
             target = int.from_bytes(ptr, "little")
-            emit(f"@@PTR 0x{target:08x}")
-            if target == a["cat"]:
-                emit("@@OUT cat")
+            emit(f"app1: ptr() -> 0x{target:08x}")
+            if target == a["good"]:
+                emit("app1: good()")
                 for s in CAT_ART:
                     emit(s)
             elif target == a["bad"]:
-                emit("@@OUT bad")
+                emit("app1: bad()")
                 for s in SKULL_ART:
                     emit(s)
             else:

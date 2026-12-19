@@ -4,14 +4,14 @@
 
 static void phase(const char *name)
 {
-	print("@@PHASE ");
+	print("main: ");
 	print(name);
-	nl();
+	print("()\r\n");
 }
 
 static void run(void)
 {
-	print(HAS_CHERI ? "@@MODE cheri\r\n" : "@@MODE rv32\r\n");
+	print(HAS_CHERI ? "CHERIoT on\r\n" : "CHERIoT off\r\n");
 	while (1)
 	{
 		phase("app1_init");

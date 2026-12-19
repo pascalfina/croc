@@ -18,7 +18,7 @@
   body { min-height: 100vh; display: flex; flex-direction: column; }
 
   header { display: flex; align-items: center; gap: 24px; padding: 14px 24px; flex-wrap: wrap; }
-  #mode { font-size: clamp(18px, 2.4vw, 32px); padding: 6px 18px; border: 2px solid var(--line); color: var(--dim); }
+  #mode { font-size: clamp(22px, 3vw, 44px); font-weight: bold; padding: 6px 20px; border: 2px solid var(--line); color: var(--dim); }
   #mode.on { background: var(--fill); border-color: var(--cur); color: #fff; }
   #mode.off { background: var(--red); border-color: var(--red); color: #fff; }
   .sw { display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 14px; user-select: none; }
@@ -32,14 +32,12 @@
   #conn { margin-left: auto; color: var(--dim); font-size: 12px; }
   #conn.off { color: var(--red); }
 
-  main { flex: 1; display: grid; grid-template-columns: auto auto minmax(16ch, auto); gap: clamp(28px, 5vw, 96px);
+  main { flex: 1; display: grid; grid-template-columns: auto auto minmax(36ch, 1fr); gap: clamp(28px, 5vw, 96px);
          padding: 8px 24px 24px; align-items: start; justify-content: center; }
   h2 { font-weight: normal; color: var(--dim); font-size: 15px; margin: 0 0 14px; }
 
   .mem { position: relative; padding-left: 80px; display: flex; flex-direction: column; gap: 14px; }
   #arrow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-  #arrow path.ln { fill: none; stroke: var(--fg); stroke-width: 2.5; stroke-dasharray: 7 6; }
-  #arrow path.ln.bad { stroke: var(--red); }
   #arrow text { fill: var(--red); font: bold 22px var(--mono); }
   .blk { border: 2px solid var(--box); position: relative; }
   .tag { position: absolute; top: -0.75em; left: 10px; padding: 0 6px; background: var(--bg); font-size: 13px; color: var(--dim); }
@@ -61,8 +59,12 @@
   .cell.written { background: var(--fill); color: var(--fg); }
   .cell.current { background: var(--cur); color: #fff; outline: 2px solid var(--fg); outline-offset: 2px; position: relative; z-index: 1; }
   .cell.changed { background: var(--red); color: #fff; }
-  .meta { width: calc(var(--cell) * 4); height: var(--cell); display: flex; align-items: center; justify-content: center;
-          color: var(--dim); font-size: 12px; border-left: 1px dashed var(--line); }
+  .meta { width: calc(var(--cell) * 4); min-height: var(--cell); display: grid; grid-template-columns: auto 1fr; gap: 0 .8em;
+          align-content: center; padding: 4px 10px; font-size: calc(var(--cell) * .21); line-height: 1.3;
+          border-left: 1px dashed var(--line); white-space: nowrap; }
+  .meta.none { border: 0; }
+  .meta span { color: var(--dim); }
+  .meta b { font-weight: normal; }
   .pv { margin-left: 12px; font-size: 13px; white-space: nowrap; width: 0; }
   #b-ptr { width: calc(var(--cell) * 8 + 4px); }
   .wall { width: calc(var(--cell) * 8 + 4px); border-top: 5px solid var(--red); margin: -6px 0 -4px; position: relative; }
@@ -76,21 +78,22 @@
   .time li.done { color: var(--fg); opacity: .5; }
   .time li.now { color: #fff; border-color: var(--fg); background: var(--fill); }
 
-  #uart { margin: 0; min-height: 7.2em; border: 2px solid var(--box); padding: 18px 24px; white-space: pre;
-          font: clamp(18px, 2.6vw, 40px)/1.15 var(--mono); }
-  #uart.bad { color: var(--red); border-color: var(--red); }
+  #uart { margin: 0; height: calc(var(--cell) * 7.5 + 91px); overflow: auto; border: 2px solid var(--box); padding: 12px 16px;
+          white-space: pre; color: #9a9a9a; font: clamp(12px, 1.05vw, 18px)/1.3 var(--mono); }
+  #uart.bad { border-color: var(--red); }
+  #uart .phase { color: var(--dim); }
+  #uart .mode, #uart .good { color: #fff; font-weight: bold; }
+  #uart .bad { color: var(--red); font-weight: bold; }
+  #uart .trap { color: var(--gold); font-weight: bold; }
 
   .sendbar { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 12px 24px; }
   .sendrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
   button { background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 0; padding: 9px 18px; font: 14px var(--mono); cursor: pointer; }
   button:hover { border-color: var(--fg); }
   button:disabled { opacity: .35; cursor: not-allowed; }
-  #exploit { background: var(--fill); border-color: var(--cur); }
+  #attack { background: var(--fill); border-color: var(--cur); }
   #tx { color: var(--dim); font-size: 12px; overflow-wrap: anywhere; }
   #err { color: var(--red); font-size: 12px; }
-  details.log { margin-top: 8px; color: var(--dim); font-size: 12px; }
-  details.log summary { cursor: pointer; }
-  #log { line-height: 1.5; max-height: 180px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 6px; }
 
   @media (max-width: 900px) {
     main { grid-template-columns: 1fr; justify-content: stretch; }
@@ -111,8 +114,8 @@
     <h2>mem</h2>
     <div class="mem" id="mem">
       <svg id="arrow"></svg>
-      <div class="blk code" id="b-cat"><span class="tag">app1</span><b>CAT</b><span class="a" id="a-cat"></span></div>
-      <div class="blk code" id="b-bad"><span class="tag">app1</span><b>BAD</b><span class="a" id="a-bad"></span></div>
+      <div class="blk code" id="b-good"><span class="tag">app1</span><b>good()</b><span class="a" id="a-good"></span></div>
+      <div class="blk code" id="b-bad"><span class="tag">app1</span><b>bad()</b><span class="a" id="a-bad"></span></div>
       <div class="gap">⋮</div>
       <div class="blk" id="b-ptr"><span class="tag">ptr</span><div class="row" id="ptrrow"></div></div>
       <div class="wall" id="wall" hidden><span id="wallText"></span></div>
@@ -121,7 +124,7 @@
   </section>
 
   <section>
-    <h2>Zeit</h2>
+    <h2>time</h2>
     <ol class="time" id="time">
       <li data-p="app1_init">App 1 Init</li>
       <li data-p="app2_init">App 2 Init</li>
@@ -138,16 +141,15 @@
 
 <div class="sendbar">
   <div class="sendrow">
-    <button id="pkt">packet</button>
-    <button id="exploit">exploit</button>
+    <button id="pkt" disabled>packet</button>
+    <button id="attack" disabled>attack</button>
     <span id="tx"></span>
     <span id="err"></span>
   </div>
-  <details class="log"><summary>uart log</summary><div id="log"></div></details>
 </div>
 
 <script>
-const REC = 32, PHASES = ["app1_init", "app2_init", "app2_packet", "app1_run"];
+const REC = 32, PHASES = ["app1_init", "app2_init", "app2_packet", "app1_run"], CAPF = ["tag", "base", "len", "otype", "perms"];
 const CAUSE = { 1: "BoundsViolation", 2: "TagViolation", 3: "SealViolation", 0x11: "PermitExecuteViolation",
                 0x12: "PermitLoadViolation", 0x13: "PermitStoreViolation" };
 const $ = id => document.getElementById(id);
@@ -157,10 +159,11 @@ const le32 = b => (b[0] | b[1] << 8 | b[2] << 16 | b[3] << 24) >>> 0;
 const bytes32 = v => [v & 255, v >>> 8 & 255, v >>> 16 & 255, v >>> 24 & 255];
 const ascii = b => b >= 32 && b < 127 ? String.fromCharCode(b) : "·";
 const esc = s => String(s).replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const capText = (k, v) => v == null ? "··" : k === "base" || k === "len" ? hexAddr(v) : String(v);
 
 // g: live state of the board; st: what is on screen (lags behind while a result is held)
-const g = { sim: false, live: false, board: "loading", msg: "", mode: null, sw: null, phase: null, pending: false, map: null };
-const fresh = () => ({ map: null, buf: null, phase: null, cells: Array(REC).fill(null), ptr0: null, ptr: null,
+const g = { sim: false, live: false, board: "loading", msg: "", mode: null, sw: null, phase: null, pending: false, bad: null };
+const fresh = () => ({ fn: {}, at: null, buf: null, cap: {}, phase: null, cells: Array(REC).fill(null), ptr0: null, ptr: null,
                        ptrNow: null, cur: -1, trap: null, out: null, lines: [] });
 let st = fresh();
 
@@ -194,56 +197,55 @@ function apply(ev) {
   const a = ev.args || [];
   switch (ev.type) {
     case "phase":
-      if (a[0] === "app1_init") st = Object.assign(fresh(), { map: st.map, buf: st.buf });
+      if (a[0] === "app1_init") st = Object.assign(fresh(), { fn: st.fn, at: st.at, buf: st.buf, cap: st.cap, lines: st.lines });
       st.phase = a[0];
       break;
-    case "map":
-      st.map = { cat: a[0], bad: a[1], ptr: a[2], plen: a[3] };
-      st.ptr0 = bytes32(a[0]); st.ptr = st.ptr0.slice(); st.ptrNow = a[0];
-      break;
-    case "buf":
-      st.buf = { addr: a[0], len: a[1] };
-      break;
+    case "fn": st.fn[a[0]] = a[1]; break;
+    case "map": st.at = a[0]; st.ptr0 = bytes32(a[1]); st.ptr = st.ptr0.slice(); st.ptrNow = a[1]; break;
+    case "cap": st.cap[a[0]] = a[1]; break;
+    case "buf": st.buf = { addr: a[0], len: a[1] }; break;
     case "w": {
       const [i, b] = a;
       st.cur = i;
       if (i < REC) st.cells[i] = b;
-      const k = st.map && st.buf ? st.buf.addr + i - st.map.ptr : -1;
+      const k = st.at != null && st.buf ? st.buf.addr + i - st.at : -1;
       if (k >= 0 && k < 4 && st.ptr) { st.ptr[k] = b; st.ptrNow = le32(st.ptr); }
       break;
     }
     case "ptr": st.ptrNow = a[0]; break;
-    case "trap": st.trap = { code: a[0], addr: a[2], base: a[3], len: a[4] }; break;
-    case "out": st.out = a[0]; st.lines = []; hold = true; break;
-    case "uart": if (st.out) st.lines.push(ev.text); break;
+    case "trap": st.trap = typeof a[0] === "number" ? CAUSE[a[0]] || "trap " + hex2(a[0]) : a[0]; break;
+    case "out": st.out = a[0]; hold = true; break;
   }
+  if (ev.text == null) return;
+  const plain = ev.type === "uart" || ev.type === "out";
+  st.lines.push({ t: ev.text, c: plain ? st.out || (st.trap ? "trap" : "") : ev.type });
+  if (st.lines.length > 400) st.lines.splice(0, 200);
 }
 
 function onEvent(ev) {
   switch (ev.type) {
     case "ping": return;
-    case "hello": g.sim = ev.sim; g.live = false; reset(); $("log").textContent = ""; break;
+    case "hello": g.sim = ev.sim; g.live = false; reset(); break;
     case "live": g.live = true; break;
     case "status": $("conn").textContent = ev.source; $("conn").className = ev.connected ? "" : "off"; return;
-    case "log": addLog(ev.text); return;
     case "board":
       g.board = ev.state; g.msg = ev.msg || "";
       if (ev.mode) g.mode = ev.mode;
       if (ev.sw != null) g.sw = ev.sw;
       if (ev.state === "loading") reset();
       break;
-    case "mode": g.mode = ev.args[0]; reset(); break;
+    case "mode": g.mode = ev.args[0] === "on" ? "cheri" : "rv32"; reset(); queue.push(ev); pump(); return;
     case "tx": g.pending = true; $("tx").textContent = "tx " + ev.hex.match(/../g).join(" "); release(); break;
     case "phase": g.phase = ev.args[0]; g.pending = false; queue.push(ev); pump(); break;
-    case "map": g.map = { cat: ev.args[0], bad: ev.args[1] }; queue.push(ev); pump(); break;
+    case "fn": if (ev.args[0] === "bad") g.bad = ev.args[1]; queue.push(ev); pump(); break;
     default: queue.push(ev); pump(); return;
   }
   render();
 }
 
 function target() {
-  if (!st.map || st.ptrNow == null) return null;
-  return st.ptrNow === st.map.cat ? "cat" : st.ptrNow === st.map.bad ? "bad" : "?";
+  if (st.ptrNow == null || st.fn.good == null) return null;
+  return st.ptrNow === st.fn.good ? "good" : st.ptrNow === st.fn.bad ? "bad" : "?";
 }
 
 function cell(v, cls) {
@@ -252,6 +254,7 @@ function cell(v, cls) {
 }
 
 function render() {
+  if (!g.live) return;  // replaying the backlog: draw once at the end
   const running = g.board === "running", cheri = g.mode === "cheri";
   const mode = $("mode");
   mode.textContent = running ? (g.mode ? (cheri ? "CHERIoT ON" : "CHERIoT OFF") : "CHERIoT ?") : g.board === "error" ? "error" : "loading";
@@ -260,18 +263,19 @@ function render() {
   $("msg").className = g.board === "error" ? "err" : "";
   $("sw").className = "sw" + (g.sw == null ? "" : g.sw ? " up" : " down") + (g.sim ? " click" : "");
 
-  const m = st.map, b = st.buf, tgt = target();
-  $("a-cat").textContent = m ? hexAddr(m.cat) : "";
-  $("a-bad").textContent = m ? hexAddr(m.bad) : "";
-  $("b-cat").classList.toggle("target", tgt === "cat");
+  const f = st.fn, b = st.buf, tgt = target();
+  $("a-good").textContent = f.good != null ? hexAddr(f.good) : "";
+  $("a-bad").textContent = f.bad != null ? hexAddr(f.bad) : "";
+  $("b-good").classList.toggle("target", tgt === "good");
   $("b-bad").classList.toggle("target", tgt === "bad");
   $("b-buf").querySelector(".tag").textContent = cheri ? "Rec. Buf  (app2)" : "Rec. Buf";
   $("b-ptr").querySelector(".tag").textContent = cheri ? "ptr  (app1)" : "ptr";
 
   const p = st.ptr || [null, null, null, null];
+  const meta = cheri ? CAPF.map(k => `<span>${k}</span><b>${esc(capText(k, st.cap[k]))}</b>`).join("") : "";
   $("ptrrow").innerHTML = p.map((v, k) => cell(v, st.ptr0 && v !== st.ptr0[k] ? "changed" : "")).join("") +
-    (cheri ? `<div class="meta">+ cap meta, tag</div>` : `<div class="meta" style="border:0"></div>`) +
-    `<span class="pv">${m ? `<span class="ra">${hexAddr(m.ptr)}</span>` : ""}</span>`;
+    `<div class="meta${cheri ? "" : " none"}">${meta}</div>` +
+    `<span class="pv">${st.at != null ? `<span class="ra">${hexAddr(st.at)}</span>` : ""}</span>`;
 
   let rows = "";
   for (let r = REC / 8 - 1; r >= 0; r--) {
@@ -285,7 +289,7 @@ function render() {
   $("bufrows").innerHTML = rows;
 
   $("wall").hidden = !st.trap;
-  if (st.trap) $("wallText").textContent = CAUSE[st.trap.code] || "trap " + hexAddr(st.trap.code);
+  if (st.trap) $("wallText").textContent = st.trap;
 
   const idx = PHASES.indexOf(st.phase);
   for (const li of $("time").children) {
@@ -293,42 +297,38 @@ function render() {
     li.className = i === idx ? "now" : i < idx ? "done" : "";
   }
 
-  $("uart").textContent = st.lines.join("\n");
-  $("uart").className = st.out === "bad" ? "bad" : "";
+  const u = $("uart"), stick = u.scrollTop + u.clientHeight >= u.scrollHeight - 4;
+  u.innerHTML = st.lines.map(l => `<span class="${l.c}">${esc(l.t)}</span>`).join("\n");
+  u.className = st.out === "bad" ? "bad" : "";
+  if (stick) u.scrollTop = u.scrollHeight;
 
   const ready = running && g.phase === "app2_packet" && !g.pending;
   $("pkt").disabled = !ready;
-  $("exploit").disabled = !ready || !g.map;
+  $("attack").disabled = !ready || g.bad == null;
 
   requestAnimationFrame(drawArrow);
 }
 
+// ptr -> target as a box-and-pointer arrow: dot on ptr, out to a lane on the left, into the target block
 function drawArrow() {
   const svg = $("arrow"), tgt = target();
   if (!tgt) { svg.innerHTML = ""; return; }
   const R = $("mem").getBoundingClientRect(), P = $("b-ptr").getBoundingClientRect();
-  const x0 = P.left - R.left, y0 = P.top - R.top + P.height / 2;
-  let x1, y1, extra = "";
+  const x0 = P.left - R.left + 1, y0 = P.top - R.top + P.height / 2, x = x0 - 44, r = 10;
+  const color = tgt === "good" ? "var(--gold)" : "var(--red)";
+  let d = `M${x0},${y0} H${x + r} Q${x},${y0} ${x},${y0 - r}`, end = "";
   if (tgt === "?") {
-    x1 = x0 - 46; y1 = y0 - 70;
-    extra = `<text x="${x1 - 22}" y="${y1 - 6}">?</text>`;
+    d += ` V${y0 - 60}`;
+    end = `<text x="${x}" y="${y0 - 72}" text-anchor="middle">?</text>`;
   } else {
-    const T = $("b-" + tgt).getBoundingClientRect();
-    x1 = T.left - R.left; y1 = T.top - R.top + T.height / 2;
+    const T = $("b-" + tgt).getBoundingClientRect(), x1 = T.left - R.left, y1 = T.top - R.top + T.height / 2;
+    d += ` V${y1 + r} Q${x},${y1} ${x + r},${y1} H${x1 - 2}`;
   }
-  const bend = Math.min(70, x0 - 6), cls = tgt === "cat" ? "ln" : "ln bad";
-  const color = tgt === "cat" ? "var(--fg)" : "var(--red)";
   svg.innerHTML =
-    `<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">` +
+    `<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">` +
     `<path d="M0,0 L10,5 L0,10 z" style="fill:${color}"/></marker></defs>` +
-    `<path class="${cls}" d="M${x0},${y0} C${x0 - bend},${y0} ${x1 - bend},${y1} ${x1},${y1}" marker-end="url(#ah)"/>` + extra;
-}
-
-function addLog(text) {
-  const log = $("log"), stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 4;
-  log.textContent += text + "\n";
-  if (log.textContent.length > 60000) log.textContent = log.textContent.slice(-40000);
-  if (stick) log.scrollTop = log.scrollHeight;
+    `<circle cx="${x0}" cy="${y0}" r="5" style="fill:${color}"/>` +
+    `<path d="${d}" style="fill:none;stroke:${color};stroke-width:3" marker-end="url(#ah)"/>` + end;
 }
 
 async function post(path, body) {
@@ -344,7 +344,7 @@ async function post(path, body) {
 
 const send = bytes => post("/send", { payload_hex: bytes.map(hex2).join("") });
 $("pkt").onclick = () => send(Array.from("hello", c => c.charCodeAt(0)));
-$("exploit").onclick = () => send([...Array(REC).fill(0x41), ...bytes32(g.map.bad)]);
+$("attack").onclick = () => send([...Array(REC).fill(0x41), ...bytes32(g.bad)]);
 $("sw").onclick = () => { if (g.sim) post("/switch"); };
 addEventListener("resize", () => requestAnimationFrame(drawArrow));
 
@@ -353,7 +353,6 @@ function connect() {
   es.onmessage = m => onEvent(JSON.parse(m.data));
   es.onerror = () => { $("conn").textContent = "reconnecting"; $("conn").className = "off"; };
 }
-render();
 connect();
 </script>
 </body>
