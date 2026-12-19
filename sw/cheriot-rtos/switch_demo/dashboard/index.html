@@ -66,9 +66,10 @@
   .meta span { color: var(--dim); }
   .meta b { font-weight: normal; }
   .pv { margin-left: 12px; font-size: 13px; white-space: nowrap; width: 0; }
-  #b-ptr { width: calc(var(--cell) * 8 + 4px); }
+  #b-ptr, #b-buf { width: calc(var(--cell) * 8 + 4px); }
   .wall { width: calc(var(--cell) * 8 + 4px); border-top: 5px solid var(--red); margin: -6px 0 -4px; position: relative; }
-  .wall span { position: absolute; right: 0; top: 4px; color: var(--red); font-size: 13px; }
+  .wall span { position: absolute; right: 12px; top: -2.5px; transform: translateY(-50%); z-index: 2; padding: 0 8px;
+               background: var(--bg); color: var(--red); font-size: 15px; font-weight: bold; }
   .wall[hidden] { display: none; }
 
   .time { list-style: none; margin: 0; padding: 0 0 0 28px; position: relative; }
