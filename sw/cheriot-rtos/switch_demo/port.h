@@ -13,7 +13,6 @@
 #include <cheri.hh>
 #include <compartment.h>
 #include <platform-uart.hh>
-#include <thread.h>
 
 #define HAS_CHERI 1
 #define COMPARTMENT(name) __cheri_compartment(name)
@@ -32,11 +31,6 @@ static inline int can_get()
 static inline char get()
 {
 	return MMIO_CAPABILITY(Uart, uart)->blocking_read();
-}
-
-static inline void sleep_ms(int ms)
-{
-	thread_millisecond_wait(ms);
 }
 
 #else
@@ -67,14 +61,15 @@ static inline char get(void)
 	return uart_read();
 }
 
+#endif
+
+// busy wait in both builds, so both run at the same speed
 static inline void sleep_ms(int ms)
 {
 	for (volatile uint32_t i = 0; i < (uint32_t)ms * 2000; i++)
 	{
 	}
 }
-
-#endif
 
 #define ADDR(p) ((uint32_t)(uintptr_t)(p))
 
