@@ -300,12 +300,12 @@ function render() {
   requestAnimationFrame(drawArrow);
 }
 
-// ptr -> target as a box-and-pointer arrow: dot on ptr, out to a lane on the left, into the target block
+// ptr -> target as a box-and-pointer arrow: out of ptr to a lane on the left, into the target block
 function drawArrow() {
   const svg = $("arrow"), tgt = target();
   if (!tgt) { svg.innerHTML = ""; return; }
   const R = $("mem").getBoundingClientRect(), P = $("b-ptr").getBoundingClientRect();
-  const x0 = P.left - R.left + 1, y0 = P.top - R.top + P.height / 2, x = x0 - 44, r = 10;
+  const x0 = P.left - R.left, y0 = P.top - R.top + P.height / 2, x = x0 - 44, r = 10;
   const color = tgt === "good" ? "var(--gold)" : "var(--red)";
   let d = `M${x0},${y0} H${x + r} Q${x},${y0} ${x},${y0 - r}`, end = "";
   if (tgt === "?") {
@@ -318,7 +318,6 @@ function drawArrow() {
   svg.innerHTML =
     `<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto">` +
     `<path d="M0,0 L10,5 L0,10 z" style="fill:${color}"/></marker></defs>` +
-    `<circle cx="${x0}" cy="${y0}" r="5" style="fill:${color}"/>` +
     `<path d="${d}" style="fill:none;stroke:${color};stroke-width:3" marker-end="url(#ah)"/>` + end;
 }
 
