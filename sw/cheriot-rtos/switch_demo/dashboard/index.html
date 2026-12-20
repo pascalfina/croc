@@ -47,8 +47,8 @@
   .code.target { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
   #b-bad.target { border-color: var(--red); box-shadow: 0 0 0 2px var(--red); color: var(--red); }
   .gap { color: var(--dim); padding-left: calc(var(--cell) * 4); line-height: 1; }
-  .row { display: flex; align-items: center; }
-  .row .ra { margin-left: 12px; width: 0; white-space: nowrap; }
+  .row { display: flex; align-items: center; position: relative; }
+  .row .ra { position: absolute; left: 100%; margin-left: 14px; white-space: nowrap; }
   .cell { width: var(--cell); height: var(--cell); border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
           display: flex; flex-direction: column; align-items: center; justify-content: center; color: #9a9a9a; }
   .row .cell:last-of-type { border-right: 0; }
@@ -65,11 +65,8 @@
   .meta.none { border: 0; }
   .meta span { color: var(--dim); }
   .meta b { font-weight: normal; }
-  .pv { margin-left: 12px; font-size: 13px; white-space: nowrap; width: 0; }
   #b-ptr, #b-buf { width: calc(var(--cell) * 8 + 4px); }
   .wall { width: calc(var(--cell) * 8 + 4px); border-top: 5px solid var(--red); margin: -6px 0 -4px; position: relative; }
-  .wall span { position: absolute; right: 12px; top: -2.5px; transform: translateY(-50%); z-index: 2; padding: 0 8px;
-               background: var(--bg); color: var(--red); font-size: 15px; font-weight: bold; }
   .wall[hidden] { display: none; }
 
   .time { list-style: none; margin: 0; padding: 0 0 0 28px; position: relative; }
@@ -119,7 +116,7 @@
       <div class="blk code" id="b-bad"><span class="tag">app1</span><b>bad()</b><span class="a" id="a-bad"></span></div>
       <div class="gap">⋮</div>
       <div class="blk" id="b-ptr"><span class="tag">ptr</span><div class="row" id="ptrrow"></div></div>
-      <div class="wall" id="wall" hidden><span id="wallText"></span></div>
+      <div class="wall" id="wall" hidden></div>
       <div class="blk" id="b-buf"><span class="tag">Rec. Buf</span><div class="rows" id="bufrows"></div></div>
     </div>
   </section>
@@ -151,8 +148,6 @@
 
 <script>
 const REC = 32, PHASES = ["app1_init", "app2_init", "app2_packet", "app1_run"], CAPF = ["tag", "base", "len", "otype", "perms"];
-const CAUSE = { 1: "BoundsViolation", 2: "TagViolation", 3: "SealViolation", 0x11: "PermitExecuteViolation",
-                0x12: "PermitLoadViolation", 0x13: "PermitStoreViolation" };
 const $ = id => document.getElementById(id);
 const hex2 = v => v.toString(16).padStart(2, "0");
 const hexAddr = v => "0x" + (v >>> 0).toString(16).padStart(8, "0");
@@ -214,7 +209,7 @@ function apply(ev) {
       break;
     }
     case "ptr": st.ptrNow = a[0]; break;
-    case "trap": st.trap = typeof a[0] === "number" ? CAUSE[a[0]] || "trap " + hex2(a[0]) : a[0]; break;
+    case "trap": st.trap = true; break;
     case "out": st.out = a[0]; hold = true; break;
   }
   if (ev.text == null) return;
@@ -276,7 +271,7 @@ function render() {
   const meta = cheri ? CAPF.map(k => `<span>${k}</span><b>${esc(capText(k, st.cap[k]))}</b>`).join("") : "";
   $("ptrrow").innerHTML = p.map((v, k) => cell(v, st.ptr0 && v !== st.ptr0[k] ? "changed" : "")).join("") +
     `<div class="meta${cheri ? "" : " none"}">${meta}</div>` +
-    `<span class="pv">${st.at != null ? `<span class="ra">${hexAddr(st.at)}</span>` : ""}</span>`;
+    (st.at != null ? `<span class="ra">${hexAddr(st.at)}</span>` : "");
 
   let rows = "";
   for (let r = REC / 8 - 1; r >= 0; r--) {
@@ -290,7 +285,6 @@ function render() {
   $("bufrows").innerHTML = rows;
 
   $("wall").hidden = !st.trap;
-  if (st.trap) $("wallText").textContent = st.trap;
 
   const idx = PHASES.indexOf(st.phase);
   for (const li of $("time").children) {
