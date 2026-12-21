@@ -142,9 +142,11 @@ with one-cycle read latency.
 `revc_bitmap_memory.sv` stores the heap revocation metadata outside the SRAM
 banks. The current configuration contains 256 32-bit words, equal to 8,192
 revocation bits or 1 KiB, at `0x1002_0000 - 0x1002_0400`. This gives one
-revocation bit per 8 bytes of the 64 KiB heap. The bitmap is implemented as a
-flip-flop array and is accessed both through the normal OBI window and the
-TRVK read path.
+revocation bit per 8 bytes of the 64 KiB heap. The bitmap is stored in one
+single-port SRAM macro (`RM_IHPSG13_1P_256x48`, upper 16 bits unused), which is
+zeroed after reset, and is accessed both through the normal OBI window and the
+TRVK read path. OBI accesses have priority; a TRVK lookup is granted when no
+OBI access is pending.
 
 ```text
 addresses increase downward
@@ -172,9 +174,7 @@ addresses increase downward
 ```
 
 The revocation bitmap is metadata for the heap; it is not a replacement for
-the tag memory and it is not physically stored in the SRAM banks. Normal OBI
-and TRVK accesses are not yet arbitrated if they arrive simultaneously; this
-is a known limitation for future work.
+the tag memory and it is not physically stored in the SRAM banks.
 
 Tag memory is parallel metadata and has no normal CPU address range:
 

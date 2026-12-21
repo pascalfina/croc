@@ -426,6 +426,25 @@ module tc_sram_impl #(
      .A_BIST_EN    (  1'b0 )
     );
 
+  end else if (NumWords == 256 && DataWidth == 32 && P1L1) begin: gen_256x32xBx1
+    logic [47:0] rdata48;
+
+    assign rdata_o = rdata48[31:0];
+
+    tc_sram_ihp13_macro #(
+      .Width ( 48  ),
+      .Words ( 256 )
+    ) i_macro (
+      .clk_i,
+      .dly_i   ( impl_i         ),
+      .req_i   ( req_i          ),
+      .we_i    ( we_i           ),
+      .addr_i  ( addr_i[0]      ),
+      .wdata_i ( 48'(wdata_i[0]) ),
+      .bm_i    ( 48'(bm[0])     ),
+      .rdata_o ( rdata48        )
+    );
+
   end else if (NumWords == 1024 && DataWidth == 32 && P1L1) begin: gen_1024x32xBx1
     logic [63:0] wdata64, rdata64, bm64;
     logic sel_d, sel_q;
