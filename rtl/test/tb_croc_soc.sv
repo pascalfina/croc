@@ -9,7 +9,7 @@
 `define TRACE_WAVE
 
 module tb_croc_soc #(
-  parameter int unsigned GpioCount = 32,
+  parameter int unsigned GpioCount = 10,
   // RTOS programs use 0x8000_0000-0x8002_0000; zeroing the hardware default
   // of 4 MiB would add ~70 ms of simulated start-up to every test. Programs
   // touching more HyperRAM need a larger value (the legacy tag-SRAM test
@@ -18,11 +18,11 @@ module tb_croc_soc #(
   parameter time HyperramInitTimeout = 500ms,
   parameter time HyperramInitPollInterval = 1ms,
   parameter int unsigned DCacheWays      = 2,
-  parameter int unsigned DCacheSets      = 256,
-  parameter int unsigned DCacheLineBytes = 16,
+  parameter int unsigned DCacheSets      = 16,
+  parameter int unsigned DCacheLineBytes = 64,
   parameter int unsigned ICacheWays      = 2,
-  parameter int unsigned ICacheSets      = 256,
-  parameter int unsigned ICacheLineBytes = 16
+  parameter int unsigned ICacheSets      = 16,
+  parameter int unsigned ICacheLineBytes = 64
 );
 
   import tb_croc_pkg::*;

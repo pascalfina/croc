@@ -17,11 +17,11 @@ module croc_domain import croc_pkg::*; #(
   // Simulations may use less to shorten start-up.
   parameter int unsigned HyperramInitBytes = 4 * 1024 * 1024,
   parameter int unsigned DCacheWays      = 2,
-  parameter int unsigned DCacheSets      = 256,
-  parameter int unsigned DCacheLineBytes = 16,
+  parameter int unsigned DCacheSets      = 16,
+  parameter int unsigned DCacheLineBytes = 64,
   parameter int unsigned ICacheWays      = 2,
-  parameter int unsigned ICacheSets      = 256,
-  parameter int unsigned ICacheLineBytes = 16
+  parameter int unsigned ICacheSets      = 16,
+  parameter int unsigned ICacheLineBytes = 64
 ) (
   input  logic      clk_i,
   input  logic      rst_ni,

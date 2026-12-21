@@ -34,34 +34,8 @@ module croc_chip import croc_pkg::*; #(
   inout  wire gpio7_io,
   inout  wire gpio8_io,
   inout  wire gpio9_io,
-  inout  wire gpio10_io,
-  inout  wire gpio11_io,
-  inout  wire gpio12_io,
-  inout  wire gpio13_io,
-  inout  wire gpio14_io,
-  inout  wire gpio15_io,
-  inout  wire gpio16_io,
-  inout  wire gpio17_io,
-  inout  wire gpio18_io,
-  inout  wire gpio19_io,
-  inout  wire gpio20_io,
-  inout  wire gpio21_io,
-  inout  wire gpio22_io,
-  inout  wire gpio23_io,
-  inout  wire gpio24_io,
-  inout  wire gpio25_io,
-  inout  wire gpio26_io,
-  inout  wire gpio27_io,
-  inout  wire gpio28_io,
-  inout  wire gpio29_io,
-  inout  wire gpio30_io,
-  inout  wire gpio31_io,
-  output wire unused0_o,
-  output wire unused1_o,
-  output wire unused2_o,
-  output wire unused3_o,
 
-  output wire [NumPhys-1:0][hyperbus_pkg::HyperNumChips-1:0] hyper_cs_no,
+  output wire [NumPhys-1:0] hyper_cs_no,
   output wire [NumPhys-1:0] hyper_ck_o,
   output wire [NumPhys-1:0] hyper_ck_no,
   output wire [NumPhys-1:0] hyper_reset_no,
@@ -86,7 +60,7 @@ module croc_chip import croc_pkg::*; #(
 
     logic soc_status_o;
 
-    localparam int unsigned GpioCount = 32;
+    localparam int unsigned GpioCount = 10;
 
     logic [GpioCount-1:0] soc_gpio_i;
     logic [GpioCount-1:0] soc_gpio_o;
@@ -128,40 +102,12 @@ module croc_chip import croc_pkg::*; #(
     sg13cmos5l_IOPadInOut30mA    pad_gpio7_io     (.pad(gpio7_io),  .c2p(soc_gpio_o[7]),  .p2c(soc_gpio_i[7]),  .c2p_en(soc_gpio_out_en_o[7]));
     sg13cmos5l_IOPadInOut30mA    pad_gpio8_io     (.pad(gpio8_io),  .c2p(soc_gpio_o[8]),  .p2c(soc_gpio_i[8]),  .c2p_en(soc_gpio_out_en_o[8]));
     sg13cmos5l_IOPadInOut30mA    pad_gpio9_io     (.pad(gpio9_io),  .c2p(soc_gpio_o[9]),  .p2c(soc_gpio_i[9]),  .c2p_en(soc_gpio_out_en_o[9]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio10_io    (.pad(gpio10_io), .c2p(soc_gpio_o[10]), .p2c(soc_gpio_i[10]), .c2p_en(soc_gpio_out_en_o[10]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio11_io    (.pad(gpio11_io), .c2p(soc_gpio_o[11]), .p2c(soc_gpio_i[11]), .c2p_en(soc_gpio_out_en_o[11]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio12_io    (.pad(gpio12_io), .c2p(soc_gpio_o[12]), .p2c(soc_gpio_i[12]), .c2p_en(soc_gpio_out_en_o[12]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio13_io    (.pad(gpio13_io), .c2p(soc_gpio_o[13]), .p2c(soc_gpio_i[13]), .c2p_en(soc_gpio_out_en_o[13]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio14_io    (.pad(gpio14_io), .c2p(soc_gpio_o[14]), .p2c(soc_gpio_i[14]), .c2p_en(soc_gpio_out_en_o[14]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio15_io    (.pad(gpio15_io), .c2p(soc_gpio_o[15]), .p2c(soc_gpio_i[15]), .c2p_en(soc_gpio_out_en_o[15]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio16_io    (.pad(gpio16_io), .c2p(soc_gpio_o[16]), .p2c(soc_gpio_i[16]), .c2p_en(soc_gpio_out_en_o[16]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio17_io    (.pad(gpio17_io), .c2p(soc_gpio_o[17]), .p2c(soc_gpio_i[17]), .c2p_en(soc_gpio_out_en_o[17]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio18_io    (.pad(gpio18_io), .c2p(soc_gpio_o[18]), .p2c(soc_gpio_i[18]), .c2p_en(soc_gpio_out_en_o[18]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio19_io    (.pad(gpio19_io), .c2p(soc_gpio_o[19]), .p2c(soc_gpio_i[19]), .c2p_en(soc_gpio_out_en_o[19]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio20_io    (.pad(gpio20_io), .c2p(soc_gpio_o[20]), .p2c(soc_gpio_i[20]), .c2p_en(soc_gpio_out_en_o[20]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio21_io    (.pad(gpio21_io), .c2p(soc_gpio_o[21]), .p2c(soc_gpio_i[21]), .c2p_en(soc_gpio_out_en_o[21]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio22_io    (.pad(gpio22_io), .c2p(soc_gpio_o[22]), .p2c(soc_gpio_i[22]), .c2p_en(soc_gpio_out_en_o[22]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio23_io    (.pad(gpio23_io), .c2p(soc_gpio_o[23]), .p2c(soc_gpio_i[23]), .c2p_en(soc_gpio_out_en_o[23]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio24_io    (.pad(gpio24_io), .c2p(soc_gpio_o[24]), .p2c(soc_gpio_i[24]), .c2p_en(soc_gpio_out_en_o[24]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio25_io    (.pad(gpio25_io), .c2p(soc_gpio_o[25]), .p2c(soc_gpio_i[25]), .c2p_en(soc_gpio_out_en_o[25]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio26_io    (.pad(gpio26_io), .c2p(soc_gpio_o[26]), .p2c(soc_gpio_i[26]), .c2p_en(soc_gpio_out_en_o[26]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio27_io    (.pad(gpio27_io), .c2p(soc_gpio_o[27]), .p2c(soc_gpio_i[27]), .c2p_en(soc_gpio_out_en_o[27]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio28_io    (.pad(gpio28_io), .c2p(soc_gpio_o[28]), .p2c(soc_gpio_i[28]), .c2p_en(soc_gpio_out_en_o[28]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio29_io    (.pad(gpio29_io), .c2p(soc_gpio_o[29]), .p2c(soc_gpio_i[29]), .c2p_en(soc_gpio_out_en_o[29]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio30_io    (.pad(gpio30_io), .c2p(soc_gpio_o[30]), .p2c(soc_gpio_i[30]), .c2p_en(soc_gpio_out_en_o[30]));
-    sg13cmos5l_IOPadInOut30mA    pad_gpio31_io    (.pad(gpio31_io), .c2p(soc_gpio_o[31]), .p2c(soc_gpio_i[31]), .c2p_en(soc_gpio_out_en_o[31]));
-    sg13cmos5l_IOPadOut16mA      pad_unused0_o    (.pad(unused0_o), .c2p(soc_status_o));
-    sg13cmos5l_IOPadOut16mA      pad_unused1_o    (.pad(unused1_o), .c2p(soc_status_o));
-    sg13cmos5l_IOPadOut16mA      pad_unused2_o    (.pad(unused2_o), .c2p(soc_status_o));
-    sg13cmos5l_IOPadOut16mA      pad_unused3_o    (.pad(unused3_o), .c2p(soc_status_o));
 
     for (genvar phy = 0; phy < NumPhys; phy++) begin : gen_hyper_pads
-      for (genvar chip = 0; chip < hyperbus_pkg::HyperNumChips; chip++) begin : gen_cs
-        sg13cmos5l_IOPadOut16mA pad_cs_no (
-          .pad ( hyper_cs_no[phy][chip]     ),
-          .c2p ( soc_hyper_cs_no[phy][chip] )
-        );
-      end
+      sg13cmos5l_IOPadOut16mA pad_cs_no (
+        .pad ( hyper_cs_no[phy]        ),
+        .c2p ( soc_hyper_cs_no[phy][0] )
+      );
 
       sg13cmos5l_IOPadOut16mA pad_ck_o (
         .pad ( hyper_ck_o[phy]     ),
