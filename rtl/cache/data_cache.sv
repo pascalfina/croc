@@ -86,8 +86,8 @@ module data_cache #(
     cache_meta_t [NumWays-1:0] cache_meta_q [NumSets];
     cache_meta_t [NumWays-1:0] cache_meta_d;
 
-    logic [TagBits-1:0] addr_tag;
-    logic [SetIndexWidth-1:0] set_index;
+    logic [TagBits-1:0] addr_tag, stored_addr_tag;
+    logic [SetIndexWidth-1:0] set_index, stored_set_index;
     logic [OffsetBits-1:0] block_offset;
 
     logic [WayIndexWidth-1:0] selected_way_q, selected_way_d;
@@ -129,11 +129,14 @@ module data_cache #(
 
     if (NumSets > 1) begin : gen_set_index
         assign set_index = lookup_addr[OffsetBits +: SetBits];
+        assign stored_set_index = obi_req_addr_q[OffsetBits +: SetBits];
     end else begin : gen_single_set
         assign set_index = '0;
+        assign stored_set_index = '0;
     end
 
     assign addr_tag = lookup_addr[AddrWidth-1 : OffsetBits+SetBits];
+    assign stored_addr_tag = obi_req_addr_q[AddrWidth-1 : OffsetBits+SetBits];
     assign block_offset = lookup_addr[OffsetBits-1 : 0];
     //assign sram_word_addr = set_index * RecordsPerLine + (block_offset / RecordDataBytes);
 
@@ -254,8 +257,8 @@ module data_cache #(
             CACHE_LOOKUP: begin
                 hit_found = 0;
                 for (int way=0; way<NumWays; ++way) begin
-                    if (cache_meta_q[set_index][way].addr_tag == addr_tag 
-                        && cache_meta_q[set_index][way].valid) begin  // cache hit
+                    if (cache_meta_q[stored_set_index][way].addr_tag == stored_addr_tag
+                        && cache_meta_q[stored_set_index][way].valid) begin  // cache hit
                         hit_found = 1;
 
                         selected_way_d = WayIndexWidth'(way);
