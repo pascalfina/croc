@@ -14,8 +14,8 @@ module croc_soc import croc_pkg::*; #(
   parameter int unsigned DCacheSets      = 16,
   parameter int unsigned DCacheLineBytes = 64,
   parameter int unsigned ICacheWays      = 2,
-  parameter int unsigned ICacheSets      = 64,
-  parameter int unsigned ICacheLineBytes = 64
+  parameter int unsigned ICacheSets      = 8,
+  parameter int unsigned ICacheLineBytes = 128
 ) (
   input  logic clk_i,
   input  logic rst_ni,
