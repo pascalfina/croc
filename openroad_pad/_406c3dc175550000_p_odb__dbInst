@@ -1,0 +1,324 @@
+violation type: Horizontal congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net15853
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (277.2000, 378.0000) - (283.5000, 384.3000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:soc_gpio_i_0_ net:soc_gpio_o_2_ net:soc_gpio_out_en_o_1_ net:i_croc_soc/i_croc/i_core_wrap/net16741 net:i_croc_soc/i_croc/i_core_wrap/net16717 net:i_croc_soc/i_croc/i_core_wrap/_02177_ net:i_croc_soc/i_croc/i_core_wrap/_13521_ net:i_croc_soc/i_croc/i_core_wrap/_13563_ net:i_croc_soc/i_croc/i_core_wrap/_13631_ net:i_croc_soc/i_croc/i_core_wrap/_17824_ net:i_croc_soc/i_croc/i_core_wrap/_17890_ net:i_croc_soc/i_croc/i_core_wrap/_17891_ net:i_croc_soc/i_croc/i_core_wrap/_18083_ net:i_croc_soc/i_croc/i_core_wrap/_18624_ net:i_croc_soc/i_croc/i_core_wrap/net18039 net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.minstret_counter_i.counter_val_o_2_ net:net548 net:net581
+	comment: capacity:17 usage:18 congestion:1
+	bbox = (869.4000, 264.6000) - (875.7000, 270.9000) on Layer -
+violation type: Horizontal congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net17353 net:i_croc_soc/i_croc/i_core_wrap/net15142 net:i_croc_soc/i_croc/i_core_wrap/_13596_ net:i_croc_soc/i_croc/i_core_wrap/_13621_ net:i_croc_soc/i_croc/i_core_wrap/_14426_ net:i_croc_soc/i_croc/i_core_wrap/_16584_ net:i_croc_soc/i_croc/i_core_wrap/_16598_ net:i_croc_soc/i_croc/i_core_wrap/_18716_ net:i_croc_soc/i_croc/i_core_wrap/_24839_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.csr_depc_o_19_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.csr_depc_o_25_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.csr_mtvec_o_25_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mcycle_counter_i.counter_val_o_8_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.minstret_counter_i.counter_val_o_42_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.minstret_counter_i.counter_val_o_46_ net:net503 net:net545 net:net594
+	comment: capacity:17 usage:18 congestion:1
+	bbox = (863.1000, 289.8000) - (869.4000, 296.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_01655_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (214.2000, 409.5000) - (220.5000, 415.8000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net19499 net:i_croc_soc/i_croc/i_core_wrap/net16722 net:i_croc_soc/i_croc/i_core_wrap/_02107_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.pcc_exc_cap_24_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.pcc_exc_cap_2_ net:net506 net:net508 net:net526
+	comment: capacity:7 usage:8 congestion:1
+	bbox = (277.2000, 403.2000) - (283.5000, 409.5000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16721 net:i_croc_soc/i_croc/i_core_wrap/net16722
+	comment: capacity:0 usage:2 congestion:2
+	bbox = (239.4000, 409.5000) - (245.7000, 415.8000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_02136_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (226.8000, 409.5000) - (233.1000, 415.8000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net18495
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (938.7000, 1890.0000) - (945.0000, 1896.3000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16721
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (233.1000, 384.3000) - (239.4000, 390.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_hyper_dq_o_15_ net:i_croc_soc/i_croc/i_core_wrap/_01976_ net:i_croc_soc/i_croc/i_core_wrap/net14806 net:i_croc_soc/i_croc/i_core_wrap/_18878_ net:i_croc_soc/i_croc/i_core_wrap/_18978_ net:i_croc_soc/i_croc/i_core_wrap/_18979_ net:i_croc_soc/i_croc/i_core_wrap/_19029_ net:i_croc_soc/i_croc/i_core_wrap/_19188_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mepc_cap_9_ net:net507 net:net558 net:net566 net:net580 net:net583
+	comment: capacity:13 usage:14 congestion:1
+	bbox = (245.7000, 390.6000) - (252.0000, 396.9000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16483 net:i_croc_soc/i_croc/i_core_wrap/net18749 net:i_croc_soc/i_croc/i_core_wrap/net16715 net:i_croc_soc/i_croc/i_core_wrap/_18507_ net:i_croc_soc/i_croc/i_core_wrap/_18627_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.pcc_exc_cap_24_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.pcc_exc_cap_2_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mtvec_cap_2_ net:net506 net:net526
+	comment: capacity:7 usage:10 congestion:3
+	bbox = (277.2000, 390.6000) - (283.5000, 396.9000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/_05109_ net:i_croc_soc/i_croc/_05215_ net:i_croc_soc/i_croc/_05543_ net:i_croc_soc/i_croc/_15683_ net:i_croc_soc/i_croc/net17307 net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_0_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_15_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_17_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_22_ net:i_croc_soc/i_croc/net14600 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14557 net:i_croc_soc/i_croc/i_core_wrap/_12517_ net:i_croc_soc/i_croc/net net:i_croc_soc/i_croc/net17319 net:net204 net:i_croc_soc/i_croc/net17317
+	comment: capacity:15 usage:16 congestion:1
+	bbox = (1883.7000, 409.5000) - (1890.0000, 415.8000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_02136_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (226.8000, 359.1000) - (233.1000, 365.4000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/_08586_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (1077.3000, 1890.0000) - (1083.6000, 1896.3000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net15853
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (283.5000, 396.9000) - (289.8000, 403.2000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16721
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (233.1000, 371.7000) - (239.4000, 378.0000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16721
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (233.1000, 403.2000) - (239.4000, 409.5000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_jtag_trst_ni net:i_croc_soc/i_croc/_06571_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/net18710 net:i_croc_soc/i_croc/_08681_ net:i_croc_soc/i_croc/_08751_ net:i_croc_soc/i_croc/_13144_ net:clknet_4_10__leaf_soc_clk_i_regs net:i_croc_soc/i_croc/_19500_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_19_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_37_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_3_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_56_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_72_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_11_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_2_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_7_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_9_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/net19309 net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/net19307 net:clknet_leaf_27_soc_clk_i net:i_croc_soc/i_croc/net15174 net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/i_spill_register.spill_register_flushable_i.gen_spill_reg.a_full_q net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_038_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_061_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_154_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_157_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_160_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_163_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_166_
+	comment: capacity:30 usage:31 congestion:1
+	bbox = (264.6000, 1606.5000) - (270.9000, 1612.8000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16483 net:i_croc_soc/i_croc/i_core_wrap/net16478 net:i_croc_soc/i_croc/i_core_wrap/_01976_ net:i_croc_soc/i_croc/i_core_wrap/net14870 net:i_croc_soc/i_croc/i_core_wrap/net14788 net:i_croc_soc/i_croc/i_core_wrap/_09774_ net:i_croc_soc/i_croc/i_core_wrap/net19321 net:i_croc_soc/i_croc/i_core_wrap/_17331_ net:i_croc_soc/i_croc/i_core_wrap/_17342_ net:i_croc_soc/i_croc/i_core_wrap/_17346_ net:i_croc_soc/i_croc/i_core_wrap/_17732_ net:i_croc_soc/i_croc/i_core_wrap/_18088_ net:i_croc_soc/i_croc/i_core_wrap/_18089_ net:i_croc_soc/i_croc/i_core_wrap/_18562_ net:i_croc_soc/i_croc/i_core_wrap/_18567_ net:i_croc_soc/i_croc/i_core_wrap/_18593_ net:i_croc_soc/i_croc/i_core_wrap/_18634_ net:i_croc_soc/i_croc/i_core_wrap/_19194_ net:i_croc_soc/i_croc/i_core_wrap/_24026_ net:i_croc_soc/i_croc/i_core_wrap/_24068_ net:i_croc_soc/i_croc/i_core_wrap/net15783 net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.mscratchc_cap_9_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.pcc_exc_cap_8_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mepc_cap_24_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mepc_cap_4_ net:i_croc_soc/i_croc/i_core_wrap/net14802 net:net206 net:net532 net:i_croc_soc/i_croc/i_core_wrap/net15873 net:i_croc_soc/i_croc/i_core_wrap/net18642 net:i_croc_soc/i_croc/i_core_wrap/net16243
+	comment: capacity:30 usage:31 congestion:1
+	bbox = (264.6000, 396.9000) - (270.9000, 403.2000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_hyper_dq_i_15_ net:soc_jtag_tdi_i net:soc_jtag_trst_ni net:i_croc_soc/i_croc/net16040 net:i_croc_soc/i_croc/net19223 net:net18265 net:i_croc_soc/i_croc/_12350_ net:i_croc_soc/i_croc/_21817_ net:i_croc_soc/i_croc/_23388_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_4_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.rx_rwds_90 net:i_croc_soc/i_croc/net15473 net:i_croc_soc/i_croc/net15190 net:i_croc_soc/i_croc/net15494
+	comment: capacity:13 usage:14 congestion:1
+	bbox = (245.7000, 1707.3000) - (252.0000, 1713.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:clknet_leaf_113_soc_clk_i_regs
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (1908.9000, 409.5000) - (1915.2000, 415.8000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16616
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (869.4000, 239.4000) - (875.7000, 245.7000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net19499 net:i_croc_soc/i_croc/i_core_wrap/_18991_ net:i_croc_soc/i_croc/i_core_wrap/_19024_ net:i_croc_soc/i_croc/i_core_wrap/net15705 net:i_croc_soc/i_croc/i_core_wrap/net15855 net:net557 net:net565 net:net608 net:i_croc_soc/i_croc/i_core_wrap/net18641
+	comment: capacity:8 usage:9 congestion:1
+	bbox = (252.0000, 384.3000) - (258.3000, 390.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16721
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (233.1000, 359.1000) - (239.4000, 365.4000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_hyper_dq_i_15_ net:i_croc_soc/i_croc/i_core_wrap/_18628_ net:i_croc_soc/i_croc/i_core_wrap/_18991_ net:i_croc_soc/i_croc/i_core_wrap/_19024_ net:i_croc_soc/i_croc/i_core_wrap/net15705 net:i_croc_soc/i_croc/i_core_wrap/net15855 net:net557 net:net565 net:i_croc_soc/i_croc/i_core_wrap/net18641
+	comment: capacity:8 usage:9 congestion:1
+	bbox = (252.0000, 415.8000) - (258.3000, 422.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16721
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (233.1000, 415.8000) - (239.4000, 422.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net18495
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (1083.6000, 1896.3000) - (1089.9000, 1902.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net585
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (856.8000, 239.4000) - (863.1000, 245.7000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_02136_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (226.8000, 390.6000) - (233.1000, 396.9000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_18628_ net:i_croc_soc/i_croc/i_core_wrap/_18991_ net:i_croc_soc/i_croc/i_core_wrap/_19024_ net:i_croc_soc/i_croc/i_core_wrap/net15705 net:i_croc_soc/i_croc/i_core_wrap/net15855 net:net557 net:net565 net:net608 net:i_croc_soc/i_croc/i_core_wrap/net18641
+	comment: capacity:8 usage:9 congestion:1
+	bbox = (252.0000, 396.9000) - (258.3000, 403.2000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_hyper_dq_i_8_ net:soc_status_o net:i_croc_soc/i_croc/_06738_ net:i_croc_soc/i_croc/_08912_ net:i_croc_soc/i_croc/_11748_ net:i_croc_soc/i_croc/_13285_ net:i_croc_soc/i_croc/net17736 net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_midend.command_stage_out_18_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_midend.command_stage_out_20_
+	comment: capacity:8 usage:9 congestion:1
+	bbox = (252.0000, 1707.3000) - (258.3000, 1713.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_02136_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (226.8000, 415.8000) - (233.1000, 422.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16721
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (233.1000, 390.6000) - (239.4000, 396.9000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_01655_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (214.2000, 396.9000) - (220.5000, 403.2000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16483 net:i_croc_soc/i_croc/i_core_wrap/net18749 net:i_croc_soc/i_croc/i_core_wrap/_18627_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.pcc_exc_cap_24_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.pcc_exc_cap_2_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mtvec_cap_2_ net:net506 net:net526
+	comment: capacity:7 usage:8 congestion:1
+	bbox = (277.2000, 378.0000) - (283.5000, 384.3000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_02136_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (226.8000, 352.8000) - (233.1000, 359.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:clknet_3_0__leaf_i_croc_soc\/i_croc\/i_core_wrap\/i_core.clk
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (957.6000, 239.4000) - (963.9000, 245.7000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16487 net:i_croc_soc/i_croc/i_core_wrap/_18991_ net:i_croc_soc/i_croc/i_core_wrap/_19024_ net:i_croc_soc/i_croc/i_core_wrap/net15705 net:i_croc_soc/i_croc/i_core_wrap/net15855 net:net557 net:net565 net:net608 net:i_croc_soc/i_croc/i_core_wrap/net18641
+	comment: capacity:8 usage:9 congestion:1
+	bbox = (252.0000, 390.6000) - (258.3000, 396.9000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net18495
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (1083.6000, 1890.0000) - (1089.9000, 1896.3000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16616
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (837.9000, 239.4000) - (844.2000, 245.7000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_01655_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (214.2000, 415.8000) - (220.5000, 422.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_02136_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (226.8000, 403.2000) - (233.1000, 409.5000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_jtag_tdi_i net:soc_status_o net:i_croc_soc/i_croc/net19395 net:net19424 net:i_croc_soc/i_croc/net19223 net:i_croc_soc/i_croc/_06742_ net:clknet_0_i_croc_soc\/i_croc\/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.rx_rwds_clk net:clknet_2_1__leaf_i_croc_soc\/i_croc\/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.rx_rwds_clk net:i_croc_soc/i_croc/_08676_ net:i_croc_soc/i_croc/_08884_ net:i_croc_soc/i_croc/_08924_ net:i_croc_soc/i_croc/_11459_ net:i_croc_soc/i_croc/_11460_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/net17449 net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_53_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_5_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_86_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_13_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_14_ net:i_croc_soc/i_croc/net15508 net:i_croc_soc/i_croc/net18490 net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_083_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_112_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_145_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_160_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_163_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_169_ net:i_croc_soc/i_croc/net15529 net:clknet_leaf_2_soc_clk_i_regs
+	comment: capacity:30 usage:31 congestion:1
+	bbox = (270.9000, 1675.8000) - (277.2000, 1682.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:clknet_3_0__leaf_i_croc_soc\/i_croc\/i_core_wrap\/i_core.clk
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (957.6000, 233.1000) - (963.9000, 239.4000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_02136_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (226.8000, 384.3000) - (233.1000, 390.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/_04539_ net:i_croc_soc/i_croc/_05336_ net:i_croc_soc/i_croc/_05489_ net:i_croc_soc/i_croc/net19333 net:i_croc_soc/i_croc/_05759_ net:i_croc_soc/i_croc/_06291_ net:i_croc_soc/i_croc/_14969_ net:i_croc_soc/i_croc/all_sbr_obi_rsp_170_ net:i_croc_soc/i_croc/all_sbr_obi_rsp_174_ net:i_croc_soc/i_croc/all_sbr_obi_rsp_182_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_14_ net:i_croc_soc/i_croc/i_main_xbar.gen_demux\[0\].i_demux.select_q_2_ net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14551 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14550 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14481 net:i_croc_soc/i_croc/i_core_wrap/_28856_
+	comment: capacity:15 usage:16 congestion:1
+	bbox = (1877.4000, 409.5000) - (1883.7000, 415.8000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16721
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (233.1000, 365.4000) - (239.4000, 371.7000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net15853
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (283.5000, 390.6000) - (289.8000, 396.9000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16721
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (233.1000, 396.9000) - (239.4000, 403.2000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_hyper_dq_i_10_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (239.4000, 1707.3000) - (245.7000, 1713.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/_05109_ net:i_croc_soc/i_croc/_05215_ net:i_croc_soc/i_croc/_15683_ net:i_croc_soc/i_croc/net17307 net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_0_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_15_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_17_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_22_ net:i_croc_soc/i_croc/net14600 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14557 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14550 net:i_croc_soc/i_croc/i_core_wrap/_12517_ net:i_croc_soc/i_croc/net net:i_croc_soc/i_croc/net17319 net:net204 net:i_croc_soc/i_croc/net17317
+	comment: capacity:15 usage:16 congestion:1
+	bbox = (1883.7000, 415.8000) - (1890.0000, 422.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net18495
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (957.6000, 1896.3000) - (963.9000, 1902.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net15853
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (283.5000, 403.2000) - (289.8000, 409.5000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net15853
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (283.5000, 378.0000) - (289.8000, 384.3000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net585
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (888.3000, 239.4000) - (894.6000, 245.7000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_01655_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (214.2000, 384.3000) - (220.5000, 390.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_hyper_cs_no_0_ net:i_croc_soc/i_croc/_05128_ net:i_croc_soc/i_croc/_05526_ net:i_croc_soc/i_croc/_05914_ net:i_croc_soc/i_croc/_06533_ net:i_croc_soc/i_croc/_15463_ net:i_croc_soc/i_croc/net17308 net:i_croc_soc/i_croc/all_periph_obi_req_513_ net:i_croc_soc/i_croc/all_sbr_obi_rsp_146_ net:i_croc_soc/i_croc/all_sbr_obi_rsp_147_ net:i_croc_soc/i_croc/core_data_obi_req_55_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_11_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_28_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_57_ net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14555 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14497 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14490 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14485 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14483 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14479 net:i_croc_soc/i_croc/net18974 net:i_croc_soc/i_croc/i_gpio/_166_ net:i_croc_soc/i_croc/i_uart/_0409_ net:i_croc_soc/i_croc/i_uart/_0416_ net:i_croc_soc/i_croc/i_uart/_0425_ net:i_croc_soc/i_croc/i_uart/i_uart_tx.i_fifo_v3.mem_q_71_ net:i_croc_soc/i_croc/i_uart/i_uart_tx.i_fifo_v3.mem_q_78_ net:i_croc_soc/i_croc/i_uart/i_uart_tx.i_fifo_v3.mem_q_86_ net:i_croc_soc/i_croc/i_uart/i_uart_tx.i_fifo_v3.mem_q_94_ net:i_croc_soc/i_croc/net15357 net:i_croc_soc/i_croc/net15451
+	comment: capacity:30 usage:31 congestion:1
+	bbox = (1871.1000, 409.5000) - (1877.4000, 415.8000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net15853
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (283.5000, 384.3000) - (289.8000, 390.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_hyper_dq_i_12_ net:i_croc_soc/i_croc/net19400 net:i_croc_soc/i_croc/net19395 net:net19424 net:clknet_0_i_croc_soc\/i_croc\/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.rx_rwds_clk net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/net18710 net:i_croc_soc/i_croc/_08676_ net:i_croc_soc/i_croc/_08751_ net:i_croc_soc/i_croc/_08762_ net:i_croc_soc/i_croc/_11459_ net:i_croc_soc/i_croc/_11460_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/net17449 net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_101_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_20_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_21_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_5_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_13_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_14_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.rx_rwds_clk net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/net19309 net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_040_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_145_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_160_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_163_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_169_ net:i_croc_soc/i_croc/net15529 net:clknet_leaf_2_soc_clk_i_regs
+	comment: capacity:30 usage:31 congestion:1
+	bbox = (270.9000, 1707.3000) - (277.2000, 1713.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16483 net:i_croc_soc/i_croc/i_core_wrap/net18749 net:net19499 net:i_croc_soc/i_croc/i_core_wrap/net16478 net:i_croc_soc/i_croc/i_core_wrap/net14866 net:i_croc_soc/i_croc/i_core_wrap/net14788 net:i_croc_soc/i_croc/i_core_wrap/net19321 net:i_croc_soc/i_croc/i_core_wrap/_17331_ net:i_croc_soc/i_croc/i_core_wrap/_17342_ net:i_croc_soc/i_croc/i_core_wrap/_17346_ net:i_croc_soc/i_croc/i_core_wrap/_17732_ net:i_croc_soc/i_croc/i_core_wrap/_18088_ net:i_croc_soc/i_croc/i_core_wrap/_18089_ net:i_croc_soc/i_croc/i_core_wrap/_18562_ net:i_croc_soc/i_croc/i_core_wrap/_18593_ net:i_croc_soc/i_croc/i_core_wrap/_18634_ net:i_croc_soc/i_croc/i_core_wrap/_19194_ net:i_croc_soc/i_croc/i_core_wrap/_24026_ net:i_croc_soc/i_croc/i_core_wrap/_24068_ net:i_croc_soc/i_croc/i_core_wrap/net15783 net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.mscratchc_cap_9_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.mstack_epc_cap_q_4_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.pcc_exc_cap_8_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mepc_cap_24_ net:net206 net:net505 net:net508 net:net532 net:i_croc_soc/i_croc/i_core_wrap/net15873 net:i_croc_soc/i_croc/i_core_wrap/net18642 net:i_croc_soc/i_croc/i_core_wrap/net16243
+	comment: capacity:30 usage:31 congestion:1
+	bbox = (264.6000, 415.8000) - (270.9000, 422.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net15853
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (283.5000, 415.8000) - (289.8000, 422.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/_08586_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (963.9000, 1890.0000) - (970.2000, 1896.3000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_01655_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (214.2000, 390.6000) - (220.5000, 396.9000) on Layer -
+violation type: Vertical congestion
+	srcs: net:net19499 net:i_croc_soc/i_croc/i_core_wrap/net16747 net:i_croc_soc/i_croc/i_core_wrap/net16478 net:i_croc_soc/i_croc/i_core_wrap/_02107_ net:i_croc_soc/i_croc/i_core_wrap/net14788 net:i_croc_soc/i_croc/i_core_wrap/_09774_ net:i_croc_soc/i_croc/i_core_wrap/net19321 net:i_croc_soc/i_croc/i_core_wrap/_17331_ net:i_croc_soc/i_croc/i_core_wrap/_17342_ net:i_croc_soc/i_croc/i_core_wrap/_17346_ net:i_croc_soc/i_croc/i_core_wrap/_17347_ net:i_croc_soc/i_croc/i_core_wrap/_17349_ net:i_croc_soc/i_croc/i_core_wrap/_18088_ net:i_croc_soc/i_croc/i_core_wrap/_18089_ net:i_croc_soc/i_croc/i_core_wrap/_18562_ net:i_croc_soc/i_croc/i_core_wrap/_18567_ net:i_croc_soc/i_croc/i_core_wrap/_18593_ net:i_croc_soc/i_croc/i_core_wrap/_18634_ net:i_croc_soc/i_croc/i_core_wrap/_19194_ net:i_croc_soc/i_croc/i_core_wrap/_24025_ net:i_croc_soc/i_croc/i_core_wrap/_24068_ net:i_croc_soc/i_croc/i_core_wrap/net15783 net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.dscratch1_cap_4_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.mscratchc_cap_9_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.pcc_exc_cap_8_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mepc_cap_24_ net:i_croc_soc/i_croc/i_core_wrap/net14802 net:net206 net:net532 net:i_croc_soc/i_croc/i_core_wrap/net15873 net:i_croc_soc/i_croc/i_core_wrap/net18642 net:i_croc_soc/i_croc/i_core_wrap/net16243
+	comment: capacity:30 usage:32 congestion:2
+	bbox = (264.6000, 390.6000) - (270.9000, 396.9000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_hyper_cs_no_0_ net:i_croc_soc/i_croc/_05128_ net:i_croc_soc/i_croc/_05526_ net:i_croc_soc/i_croc/net19333 net:i_croc_soc/i_croc/_06533_ net:i_croc_soc/i_croc/_15463_ net:i_croc_soc/i_croc/net17308 net:i_croc_soc/i_croc/all_periph_obi_req_513_ net:i_croc_soc/i_croc/all_sbr_obi_rsp_146_ net:i_croc_soc/i_croc/all_sbr_obi_rsp_147_ net:i_croc_soc/i_croc/all_sbr_obi_rsp_170_ net:i_croc_soc/i_croc/core_data_obi_req_55_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_11_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_57_ net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14555 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14497 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14490 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14485 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14483 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14479 net:i_croc_soc/i_croc/net18974 net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.load_store_unit_i.resp_lc_clrperm_q_1_ net:i_croc_soc/i_croc/i_gpio/_166_ net:i_croc_soc/i_croc/i_uart/_0409_ net:i_croc_soc/i_croc/i_uart/_0425_ net:i_croc_soc/i_croc/i_uart/i_uart_tx.i_fifo_v3.mem_q_71_ net:i_croc_soc/i_croc/i_uart/i_uart_tx.i_fifo_v3.mem_q_86_ net:i_croc_soc/i_croc/i_uart/i_uart_tx.i_fifo_v3.mem_q_94_ net:i_croc_soc/i_croc/net15357 net:i_croc_soc/i_croc/net15451 net:clknet_leaf_113_soc_clk_i_regs
+	comment: capacity:30 usage:31 congestion:1
+	bbox = (1871.1000, 415.8000) - (1877.4000, 422.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_02136_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (226.8000, 365.4000) - (233.1000, 371.7000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16483 net:net19499 net:i_croc_soc/i_croc/i_core_wrap/net14870 net:i_croc_soc/i_croc/i_core_wrap/net14809 net:i_croc_soc/i_croc/i_core_wrap/net14787 net:i_croc_soc/i_croc/i_core_wrap/_09774_ net:i_croc_soc/i_croc/i_core_wrap/_17349_ net:i_croc_soc/i_croc/i_core_wrap/_17689_ net:i_croc_soc/i_croc/i_core_wrap/_18168_ net:i_croc_soc/i_croc/i_core_wrap/_18509_ net:i_croc_soc/i_croc/i_core_wrap/_18526_ net:i_croc_soc/i_croc/i_core_wrap/_18540_ net:i_croc_soc/i_croc/i_core_wrap/_18627_ net:i_croc_soc/i_croc/i_core_wrap/_18646_ net:i_croc_soc/i_croc/i_core_wrap/_18700_ net:i_croc_soc/i_croc/i_core_wrap/_19013_ net:i_croc_soc/i_croc/i_core_wrap/_19029_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.depc_cap_9_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.mstack_epc_cap_q_14_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.gen_scr.pcc_exc_cap_24_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mepc_cap_14_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mtvec_cap_24_ net:i_croc_soc/i_croc/i_core_wrap/net15857 net:i_croc_soc/i_croc/i_core_wrap/net14804 net:net578
+	comment: capacity:23 usage:25 congestion:2
+	bbox = (258.3000, 409.5000) - (264.6000, 415.8000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16721
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (233.1000, 378.0000) - (239.4000, 384.3000) on Layer -
+violation type: Vertical congestion
+	srcs: net:clknet_3_0__leaf_i_croc_soc\/i_croc\/i_core_wrap\/i_core.clk
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (768.6000, 233.1000) - (774.9000, 239.4000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_hyper_dq_i_15_ net:soc_hyper_dq_o_15_ net:i_croc_soc/i_croc/i_core_wrap/net16747 net:i_croc_soc/i_croc/i_core_wrap/_18628_ net:i_croc_soc/i_croc/i_core_wrap/_18878_ net:i_croc_soc/i_croc/i_core_wrap/_18978_ net:i_croc_soc/i_croc/i_core_wrap/_18979_ net:i_croc_soc/i_croc/i_core_wrap/_19188_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mepc_cap_9_ net:net507 net:net558 net:net566 net:net580 net:net583 net:net608
+	comment: capacity:13 usage:15 congestion:2
+	bbox = (245.7000, 409.5000) - (252.0000, 415.8000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_01655_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (214.2000, 403.2000) - (220.5000, 409.5000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_01655_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (214.2000, 422.1000) - (220.5000, 428.4000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_02136_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (226.8000, 371.7000) - (233.1000, 378.0000) on Layer -
+violation type: Vertical congestion
+	srcs: net:soc_hyper_dq_o_15_ net:i_croc_soc/i_croc/i_core_wrap/net16747 net:i_croc_soc/i_croc/i_core_wrap/_01887_ net:i_croc_soc/i_croc/i_core_wrap/_18878_ net:i_croc_soc/i_croc/i_core_wrap/_18978_ net:i_croc_soc/i_croc/i_core_wrap/_18979_ net:i_croc_soc/i_croc/i_core_wrap/_19188_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mepc_cap_9_ net:net507 net:net558 net:net566 net:net580 net:net583 net:net608
+	comment: capacity:13 usage:14 congestion:1
+	bbox = (245.7000, 415.8000) - (252.0000, 422.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_02136_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (226.8000, 378.0000) - (233.1000, 384.3000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/_06571_ net:net19450 net:i_croc_soc/i_croc/_08884_ net:i_croc_soc/i_croc/_08924_ net:i_croc_soc/i_croc/_11346_ net:clknet_4_10__leaf_soc_clk_i_regs net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_102_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_117_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_54_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.async_data_70_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_11_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_2_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_7_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.dst_data_o_9_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/net19307 net:clknet_leaf_27_soc_clk_i net:i_croc_soc/i_croc/net15508 net:i_croc_soc/i_croc/net15174 net:i_croc_soc/i_croc/net15170 net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/_102_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/_105_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/_106_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_dst/i_spill_register.spill_register_flushable_i.gen_spill_reg.a_full_q net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_003_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_019_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_150_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_154_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_157_ net:i_croc_soc/i_croc/i_hyperbus_synchronous.i_backend.gen_dual_phy.gen_phy\[1\].i_phy.i_trx.i_rx_rwds_cdc_fifo.i_src/_166_
+	comment: capacity:30 usage:31 congestion:1
+	bbox = (264.6000, 1707.3000) - (270.9000, 1713.6000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net16722 net:i_croc_soc/i_croc/i_core_wrap/net16715 net:i_croc_soc/i_croc/i_core_wrap/net15956 net:i_croc_soc/i_croc/i_core_wrap/_01976_ net:i_croc_soc/i_croc/i_core_wrap/_02107_ net:i_croc_soc/i_croc/i_core_wrap/net14806 net:i_croc_soc/i_croc/i_core_wrap/_16265_ net:i_croc_soc/i_croc/i_core_wrap/_16687_ net:i_croc_soc/i_croc/i_core_wrap/_16742_ net:i_croc_soc/i_croc/i_core_wrap/_16761_ net:i_croc_soc/i_croc/i_core_wrap/_17349_ net:i_croc_soc/i_croc/i_core_wrap/_17727_ net:i_croc_soc/i_croc/i_core_wrap/_18507_ net:i_croc_soc/i_croc/i_core_wrap/_18534_ net:i_croc_soc/i_croc/i_core_wrap/_18539_ net:i_croc_soc/i_croc/i_core_wrap/_18567_ net:i_croc_soc/i_croc/i_core_wrap/_18616_ net:i_croc_soc/i_croc/i_core_wrap/_18641_ net:i_croc_soc/i_croc/i_core_wrap/_18656_ net:i_croc_soc/i_croc/i_core_wrap/_18669_ net:i_croc_soc/i_croc/i_core_wrap/_18700_ net:i_croc_soc/i_croc/i_core_wrap/_18999_ net:i_croc_soc/i_croc/i_core_wrap/_23712_ net:i_croc_soc/i_croc/i_core_wrap/net15878 net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.dscratch1_cap_9_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mepc_cap_7_ net:i_croc_soc/i_croc/i_core_wrap/i_core.u_ibex_core.cs_registers_i.mtvec_cap_14_ net:i_croc_soc/i_croc/i_core_wrap/net14802 net:net509 net:net527 net:i_croc_soc/i_croc/i_core_wrap/net16620
+	comment: capacity:30 usage:31 congestion:1
+	bbox = (270.9000, 415.8000) - (277.2000, 422.1000) on Layer -
+violation type: Vertical congestion
+	srcs: net:clknet_3_0__leaf_i_croc_soc\/i_croc\/i_core_wrap\/i_core.clk
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (768.6000, 239.4000) - (774.9000, 245.7000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/net15853
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (283.5000, 409.5000) - (289.8000, 415.8000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/i_core_wrap/_02136_
+	comment: capacity:0 usage:1 congestion:1
+	bbox = (226.8000, 396.9000) - (233.1000, 403.2000) on Layer -
+violation type: Vertical congestion
+	srcs: net:i_croc_soc/i_croc/_04539_ net:i_croc_soc/i_croc/_05336_ net:i_croc_soc/i_croc/_05449_ net:i_croc_soc/i_croc/_05489_ net:i_croc_soc/i_croc/_05543_ net:i_croc_soc/i_croc/_05759_ net:i_croc_soc/i_croc/_06291_ net:i_croc_soc/i_croc/_14969_ net:i_croc_soc/i_croc/all_sbr_obi_rsp_174_ net:i_croc_soc/i_croc/all_sbr_obi_rsp_182_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_14_ net:i_croc_soc/i_croc/i_data_cache.sram_rdata_shared_28_ net:i_croc_soc/i_croc/i_main_xbar.gen_demux\[0\].i_demux.select_q_2_ net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14551 net:i_croc_soc/i_croc/i_data_cache.i_data_sram/net14481 net:i_croc_soc/i_croc/i_core_wrap/_28856_
+	comment: capacity:15 usage:16 congestion:1
+	bbox = (1877.4000, 415.8000) - (1883.7000, 422.1000) on Layer -
