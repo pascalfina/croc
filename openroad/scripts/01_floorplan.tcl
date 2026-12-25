@@ -57,19 +57,22 @@ utl::report "###################################################################
 utl::report "# 01-02: Core and Die Area"
 utl::report "###############################################################################"
 # Dimensions:                          [um]
-#   final chip size (4sqmm) 2000.0 x 2000.0
+#   final chip size (4.95sqmm) 2224.0 x 2224.0
 #   seal ring thickness       42.0 ,   42.0 x2
 #   bonding pad               70.0 ,   70.0 x2
 #   io cell depth            180.0 ,  180.0 x2
 #   power ring                10.92,   10.92x2
 #   ---------------------------------------
-#   -> OR die area          1916.0 x 1916.0
-#   -> OR core area         1394.2 x 1394.2
+#   -> OR die area          2140.0 x 2140.0
+#   -> OR core area         1618.2 x 1618.2
 # The sealring is added after OpenROAD
 # hence the OR die area is the final chip size minus the sealring thickness on each side
+# 2140 gives an integer pad pitch (104 um), so the pads of opposite edges stay aligned to the
+# TopMetal1 and Metal4 core stripes (power_grid.tcl). It is the largest such die below 5 sqmm;
+# at 2020 (96 um) the cells use 70 % of the rows and global routing overflows everywhere.
 
-set chipH    1916; # OR die height (top to bottom)
-set chipW    1916; # OR die width (left to right)
+set chipH    2140; # OR die height (top to bottom)
+set chipW    2140; # OR die width (left to right)
 set padD      180; # pad depth (edge to core)
 set padW       80; # pad width (beachfront)
 set padBond    70; # bonding pad size
@@ -99,9 +102,10 @@ source src/padring.tcl
 ##########################################################################
 # RAM sizes
 ##########################################################################
-set RamMaster512x32   [[ord::get_db] findMaster "RM_IHPSG13_1P_512x32_c2_bm_bist"]
-set RamSize512x32_W   [ord::dbu_to_microns [$RamMaster512x32 getWidth]]
-set RamSize512x32_H   [ord::dbu_to_microns [$RamMaster512x32 getHeight]]
+proc macroSize {name} {
+  set master [[[ord::get_db_block] findInst $name] getMaster]
+  return [list [ord::dbu_to_microns [$master getWidth]] [ord::dbu_to_microns [$master getHeight]]]
+}
 
 
 ##########################################################################
@@ -148,27 +152,66 @@ set sramHaloY          1.5
 
 utl::report "Place Macros"
 
-# Bank0: top-left, pins facing down
-set bank0X $floor_leftX
-# tapcell removes the rows above a macro when fewer than 6 rows remain between macro and core
-# edge, so the SRAMs sit exactly 6 rows below the core edge (this also fixes the SRAM stripe
-# position relative to the core stripes, see power_grid.tcl)
-set bankY [expr $core_topY - 6 * $siteHeight - $RamSize512x32_H]
-placeInstance $bank0_sram0 $bank0X $bankY R0
+# TopMetal1 core stripe pair k (power_grid.tcl) sits at core_bottomY + tpg1Offset + k * tpg1Pitch;
+# the pitch is the pad pitch so the stripes stay clear of the pad straps.
+# An SRAM placed 5 um below pair k gets its logic power pins (y 0..38.8) from pair k and its
+# array power pins (y 45.5 up to the top) from pair k+1 and above. Mirrored (MX) the windows
+# swap, which only works out for the 118.78 um high macros, so the higher instruction cache
+# macros sit at the top.
+set tpg1Pitch     $westPitch
+set tpg1Offset    48.54
+set tpg1Straps    [expr {int(floor(($core_topY - $core_bottomY - $tpg1Offset - 20) / $tpg1Pitch)) + 1}]
+set sramStripe0Y  [expr {$core_bottomY + $tpg1Offset - 5}]
 
-# Bank1: top-right, pins facing down
-set bank1X [expr $floor_rightX - $RamSize512x32_W]
-placeInstance $bank1_sram0 $bank1X $bankY R0
+lassign [macroSize $icache_lo_sram] icacheLoW icacheLoH
+lassign [macroSize $icache_hi_sram] icacheHiW icacheHiH
+lassign [macroSize $dcache_lo_sram] dcacheW   dcacheH
+lassign [macroSize $bitmap_sram]    bitmapW   bitmapH
+set icacheH [expr {max($icacheLoH, $icacheHiH)}]
 
-utl::report "SRAM macro box: width ${RamSize512x32_W} height ${RamSize512x32_H}"
-utl::report "SRAM bank0 bbox: ($bank0X, $bankY) - ([expr {$bank0X + $RamSize512x32_W}], [expr {$bankY + $RamSize512x32_H}]) R0"
-utl::report "SRAM bank1 bbox: ($bank1X, $bankY) - ([expr {$bank1X + $RamSize512x32_W}], [expr {$bankY + $RamSize512x32_H}]) R0"
-utl::report "SRAM horizontal gaps to core boundary: left [expr {$bank0X - $core_leftX}] between [expr {$bank1X - ($bank0X + $RamSize512x32_W)}] right [expr {$core_rightX - ($bank1X + $RamSize512x32_W)}]"
-utl::report "SRAM vertical gap to core boundary: top [expr {$core_topY - ($bankY + $RamSize512x32_H)}]"
+# tapcell removes the rows next to a macro when fewer than 6 rows remain to the core edge
+set kTop     [expr {int(floor(($core_topY - 6 * $siteHeight - $icacheH - $sramStripe0Y) / $tpg1Pitch))}]
+set kBottom  [expr {int(ceil(($core_bottomY + 6 * $siteHeight - $sramStripe0Y) / $tpg1Pitch))}]
+set kMiddle  [expr {($kTop + $kBottom) / 2}]
+
+set sramTopY    [expr {$sramStripe0Y + $kTop * $tpg1Pitch}]
+set sramMiddleY [expr {$sramStripe0Y + $kMiddle * $tpg1Pitch}]
+set sramBottomY [expr {$sramStripe0Y + $kBottom * $tpg1Pitch}]
+
+# Instruction cache: top, pins facing down
+placeInstance $icache_lo_sram $floor_leftX                        $sramTopY    R0
+placeInstance $icache_hi_sram [expr {$floor_rightX - $icacheHiW}] $sramTopY    R0
+# Revocation bitmap: centered, pins facing down. The placement fills every area that is only open
+# to one side and global routing overflows at its opening: at the left or right core edge the
+# bitmap leaves such a pocket towards the data cache, in the top right corner a strip above the
+# instruction cache.
+placeInstance $bitmap_sram    [expr {$floor_midpointX - $bitmapW / 2}] $sramMiddleY R0
+# Data cache: bottom, pins facing up
+placeInstance $dcache_lo_sram $floor_leftX                        $sramBottomY MX
+placeInstance $dcache_hi_sram [expr {$floor_rightX - $dcacheW}]   $sramBottomY MX
+# Below the data cache hi macro the rows are only open to the sides, the logic placed there
+# overflows global routing at both ends
+set dcacheBlockage [list [ord::microns_to_dbu [expr {$floor_rightX - $dcacheW}]] \
+                         [ord::microns_to_dbu $core_bottomY] \
+                         [ord::microns_to_dbu $core_rightX] [ord::microns_to_dbu $sramBottomY]]
+odb::dbBlockage_create [ord::get_db_block] {*}$dcacheBlockage
+
+utl::report "SRAM rows y: top $sramTopY middle $sramMiddleY bottom $sramBottomY (stripe pairs $kTop $kMiddle $kBottom of $tpg1Straps)"
+utl::report "SRAM horizontal gaps: top [expr {$floor_rightX - $icacheHiW - $floor_leftX - $icacheLoW}] bottom [expr {$floor_rightX - $floor_leftX - 2 * $dcacheW}]"
+utl::report "SRAM vertical gaps to core boundary: top [expr {$core_topY - $sramTopY - $icacheH}] bottom [expr {$sramBottomY - $core_bottomY}]"
 utl::report "SRAM row-cut halo: x $sramHaloX y $sramHaloY"
 
 # defined in init_tech.tcl
 insertTapCells
+# Tap and endcap cells in the blockage below the data cache are not on usable rows
+lassign $dcacheBlockage blockX1 blockY1 blockX2 blockY2
+foreach inst [[ord::get_db_block] getInsts] {
+  if {[[$inst getMaster] getName] ne "WELLTAP"} { continue }
+  set box [$inst getBBox]
+  if {[$box xMax] > $blockX1 && [$box yMin] < $blockY2} {
+    odb::dbInst_destroy $inst
+  }
+}
 
 cut_rows -halo_width_x $sramHaloX -halo_width_y $sramHaloY
 global_connect

@@ -30,7 +30,7 @@ package croc_pkg;
   ////////////////////////
   // iDMA Configuration //
   ////////////////////////
-  localparam bit iDMAEnable = 1'b1;
+  localparam bit iDMAEnable = 1'b0;
 
 
   //////////////////////////
@@ -106,6 +106,8 @@ package croc_pkg;
   function automatic logic [NumXbarManagers-1:0][NumXbarSubordinates-1:0] xbar_connectivity();
     logic [NumXbarSubordinates-1:0] idma_mask;
     xbar_connectivity = '1; // full connectivity for all by default
+    xbar_connectivity[2][XbarICache]       = 1'b0;
+    xbar_connectivity[2][XbarJtagHyperram] = 1'b0;
   endfunction
 
   localparam logic [NumXbarManagers-1:0][NumXbarSubordinates-1:0] XbarConnectivity = xbar_connectivity();

@@ -29,18 +29,10 @@ set pgcrSpacing $powerRingSpacing
 ## Offset from core to power ring (the same clearance remains to the pads)
 set pgcrOffset  $powerRingClearance
 
-# RM_IHPSG13_1P_512x32_c2_bm_bist TopMetal1 stripe positions relative to the macro origin
-# (shifted up by 7 um from the centers of the power windows, which moves all TopMetal1 stripes)
-set sramLogicPowerStripeOffset 27
-set sramArrayPowerStripeOffset 125
-
-# TopMetal1 core stripes: pitch is the pad pitch so they stay clear of the pad straps.
-# Offset and count are fixed so the last VSS stripe lies one pitch below the SRAM logic stripe.
+# TopMetal1 core stripes: pitch, offset and count (tpg1Pitch, tpg1Offset, tpg1Straps) are set
+# together with the SRAM placement in 01_floorplan.tcl, the stripes also power the SRAMs
 set tpg1Width   3
 set tpg1Spacing 4
-set tpg1Pitch   $westPitch
-set tpg1Offset  48.54
-set tpg1Straps  13
 
 # Metal4 core stripes: one rail per pad pitch, centered on the pads
 set pg4Width       1
@@ -49,27 +41,18 @@ set pg4Pitch       [expr {2 * $pg4StripePitch}]
 set pg4Spacing     [expr {$pg4StripePitch - $pg4Width}]
 set pg4Offset      28.76
 
-# RM_IHPSG13_1P_512x32_c2_bm_bist Metal4 power pin windows:
+# Metal4 power pin windows of the IHP SRAM macros:
 # VDD        y = 0.000 ..  38.825 (logic power)
-# VDDARRAY   y = 45.465 .. 191.340 (array power)
-
-# Horizontal TopMetal1 stripes run from ring to ring and cross both top SRAMs.
-# Insert the SRAM logic and array pairs explicitly so both the array and logic in the SRAM get power
-set coreHeight [expr {$core_topY - $core_bottomY}]
-set sramPowerStripePitch [expr {$coreHeight + 2 * ($sramArrayPowerStripeOffset - $sramLogicPowerStripeOffset)}]
-set sramLogicPowerCoreOffset [expr {$bankY - $core_bottomY + $sramLogicPowerStripeOffset}]
-set sramArrayPowerCoreOffset [expr {$bankY - $core_bottomY + $sramArrayPowerStripeOffset}]
-set sramPowerStripeCoreOffset [expr {fmod($sramLogicPowerCoreOffset, $sramPowerStripePitch)}]
+# VDDARRAY   y = 45.465 .. macro height (array power)
 
 ##########################################################################
 # Core Power
 ##########################################################################
 
-# The offsets above and this grid are specific to the 512x32 macro used by the
-# default SRAM configuration; other macro sizes need their own pin windows.
 # The SRAM Metal4 power pins are only reached by the TopMetal1 stripes if the
 # macros have their own grid that is connected to the core grid.
-define_pdn_grid -macro -cells RM_IHPSG13_1P_512x32_c2_bm_bist -name sram_grid \
+define_pdn_grid -macro -name sram_grid \
+    -cells {RM_IHPSG13_1P_256x48_c2_bm_bist RM_IHPSG13_1P_512x32_c2_bm_bist RM_IHPSG13_1P_1024x64_c2_bm_bist} \
     -grid_over_pg_pins -voltage_domains {CORE}
 add_pdn_connect -grid sram_grid -layers {Metal4 TopMetal1}
 # Power ring around each SRAM, the TopMetal1 stripes drop onto it
@@ -91,14 +74,7 @@ add_pdn_ring -grid {core_grid} \
 add_pdn_stripe -grid {core_grid} -layer {Metal1} -width {0.32} -offset {0} \
     -followpins -extend_to_core_ring
 
-# TM1 SRAM power stripes
-add_pdn_stripe -grid {core_grid} -layer {TopMetal1} -width $tpg1Width -spacing $tpg1Spacing \
-    -pitch $sramPowerStripePitch -offset $sramLogicPowerCoreOffset -extend_to_core_ring -snap_to_grid
-
-add_pdn_stripe -grid {core_grid} -layer {TopMetal1} -width $tpg1Width -spacing $tpg1Spacing \
-    -pitch $sramPowerStripePitch -offset $sramArrayPowerCoreOffset -extend_to_core_ring -snap_to_grid
-
-# TM1+M4 power grid over core logic
+# TM1+M4 power grid over core logic and SRAMs
 add_pdn_stripe -grid {core_grid} -layer {TopMetal1} -width $tpg1Width -spacing $tpg1Spacing \
     -pitch $tpg1Pitch -offset $tpg1Offset -extend_to_core_ring -snap_to_grid -number_of_straps $tpg1Straps
 

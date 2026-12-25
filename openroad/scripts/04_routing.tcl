@@ -43,8 +43,8 @@ utl::report "###################################################################
 utl::report "# 04-01: Global Route"
 utl::report "###############################################################################"
 
-# Reduce TM1 to avoid too much routing there (bigger tracks -> bad for routing)
-set_global_routing_layer_adjustment TopMetal1 0.20
+# TopMetal1 at full capacity, the routing next to the cache macros needs every track
+set_global_routing_layer_adjustment TopMetal1 0.0
 set_routing_layers -signal Metal2-TopMetal1 -clock Metal2-TopMetal1
 
 utl::report "Global route"
@@ -68,23 +68,28 @@ repair_design -verbose
 
 utl::report "Repair setup and hold violations..."
 repair_timing -setup -verbose -repair_tns 100
-repair_timing -hold -hold_margin 0.1 -verbose -repair_tns 100
 
-utl::report "GRT incremental..."
-# Run to get modified net by DPL
-global_route -start_incremental -allow_congestion
+# Legalizing the hold buffers moves cells and reroutes their nets, which can break hold again,
+# so the hold repair runs a second time on the new routes
+for {set i 0} {$i < 2} {incr i} {
+    repair_timing -hold -hold_margin 0.1 -verbose -repair_tns 100
 
-# Running DPL to fix overlapped instances
-detailed_placement
+    utl::report "GRT incremental..."
+    # Run to get modified net by DPL
+    global_route -start_incremental -allow_congestion
 
-# Route only the modified net by DPL
-global_route -end_incremental \
-            -guide_file ${report_dir}/04_${proj_name}_route.guide \
-            -congestion_report_file ${report_dir}/04_${proj_name}_route_congestion.rpt \
-            -allow_congestion \
-            -verbose
+    # Running DPL to fix overlapped instances
+    detailed_placement
 
-estimate_parasitics -global_routing
+    # Route only the modified net by DPL
+    global_route -end_incremental \
+                -guide_file ${report_dir}/04_${proj_name}_route.guide \
+                -congestion_report_file ${report_dir}/04_${proj_name}_route_congestion.rpt \
+                -allow_congestion \
+                -verbose
+
+    estimate_parasitics -global_routing
+}
 report_metrics "04-01_${proj_name}.grt_repaired"
 save_checkpoint 04-01_${proj_name}.grt_repaired
 report_image "04-01_${proj_name}.grt_repaired" true true false true
@@ -99,7 +104,6 @@ utl::report "###################################################################
 repair_antennas -ratio_margin 30 -iterations 5
 
 utl::report "Detailed route"
-set_thread_count 8
 detailed_route -output_drc ${report_dir}/04_${proj_name}_route_drc.rpt \
                -drc_report_iter_step 5 \
                -save_guide_updates \

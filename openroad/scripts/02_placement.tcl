@@ -52,6 +52,8 @@ repair_tie_fanout $tieHiPin
 repair_tie_fanout $tieLoPin 
 
 utl::report "Remove buffers"
+# Keep the delay cells of the HyperBus delay lines
+set_dont_touch [hyperDelayCells]
 remove_buffers
 
 utl::report "Repair design"
@@ -64,7 +66,6 @@ utl::report "###################################################################
 utl::report "# 02-02: Global Placement"
 utl::report "###############################################################################"
 
-set_thread_count 8
 
 # global_placement parameters:
 # density:            In every part of the chip, about N% of the area is occupied by standard cells
@@ -72,10 +73,12 @@ set_thread_count 8
 # check_overflow:     Higher means routability starts being considered earlier in placement
 #                     too early -> very dense regions, too late -> little to no effect
 # timing_driven:      Prioritize near-critical timing paths (reduce their length)
+# Above 0.57 the logic clusters next to the cache macros and global routing overflows there;
+# below it the blocked rows under the data cache push the utilization over the target
 
 # Rough placement to get parasitics from steiner-tree estimate so we can run repair_timing
 utl::report "Global Placement (1)"
-global_placement -density 0.70
+global_placement -density 0.57
 report_metrics "02-02_${proj_name}.gpl1"
 report_image "02-02_${proj_name}.gpl1" true true
 save_checkpoint 02-02_${proj_name}.gpl1
@@ -100,7 +103,7 @@ save_checkpoint 02-02_${proj_name}.gpl1_repaired
 
 # Actual global placement with routability and timing driven
 utl::report "Global Placement (2)"
-global_placement -density 0.70 \
+global_placement -density 0.57 \
                  -routability_driven \
                  -routability_check_overflow 0.30 \
                  -timing_driven

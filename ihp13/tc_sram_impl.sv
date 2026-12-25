@@ -24,12 +24,12 @@ endmodule
     .A_CLK       ( clk_i   ), \
     .A_DLY       ( dly_i   ), \
     .A_ADDR      ( addr_i  ), \
-    .A_BM        ( bm_i    ), \
+    .A_BM        ( bm      ), \
     .A_MEN       ( req_i   ), \
     .A_WEN       ( we_i    ), \
     .A_REN       ( ~we_i   ), \
-    .A_DIN       ( wdata_i ), \
-    .A_DOUT      ( rdata_o ), \
+    .A_DIN       ( wdata   ), \
+    .A_DOUT      ( rdata   ), \
     .A_BIST_CLK  ( 1'b0    ), \
     .A_BIST_ADDR ( '0      ), \
     .A_BIST_DIN  ( '0      ), \
@@ -56,13 +56,21 @@ module tc_sram_ihp13_macro #(
   output logic [Width-1:0]     rdata_o
 );
 
-  if      (Width == 64 && Words ==   64) begin : gen_64x64   `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_64x64_c2_bm_bist)   end
-  else if (Width == 64 && Words ==  256) begin : gen_256x64  `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_256x64_c2_bm_bist)  end
-  else if (Width == 64 && Words ==  512) begin : gen_512x64  `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_512x64_c2_bm_bist)  end
-  else if (Width == 64 && Words == 1024) begin : gen_1024x64 `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_1024x64_c2_bm_bist) end
-  else if (Width == 64 && Words == 2048) begin : gen_2048x64 `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_2048x64_c2_bm_bist) end
-  else if (Width == 48 && Words ==  256) begin : gen_256x48  `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_256x48_c2_bm_bist)  end
-  else if (Width == 32 && Words ==  512) begin : gen_512x32  `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_512x32_c2_bm_bist)  end
+  localparam int unsigned CutWidth = (Width == 32 && Words == 256) ? 32'd48 : Width;
+
+  logic [CutWidth-1:0] wdata, bm, rdata;
+
+  assign wdata   = CutWidth'(wdata_i);
+  assign bm      = CutWidth'(bm_i);
+  assign rdata_o = rdata[Width-1:0];
+
+  if      (CutWidth == 64 && Words ==   64) begin : gen_64x64   `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_64x64_c2_bm_bist)   end
+  else if (CutWidth == 64 && Words ==  256) begin : gen_256x64  `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_256x64_c2_bm_bist)  end
+  else if (CutWidth == 64 && Words ==  512) begin : gen_512x64  `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_512x64_c2_bm_bist)  end
+  else if (CutWidth == 64 && Words == 1024) begin : gen_1024x64 `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_1024x64_c2_bm_bist) end
+  else if (CutWidth == 64 && Words == 2048) begin : gen_2048x64 `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_2048x64_c2_bm_bist) end
+  else if (CutWidth == 48 && Words ==  256) begin : gen_256x48  `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_256x48_c2_bm_bist)  end
+  else if (CutWidth == 32 && Words ==  512) begin : gen_512x32  `TC_SRAM_IHP13_CUT(RM_IHPSG13_1P_512x32_c2_bm_bist)  end
   else begin : gen_invalid
     $error("tc_sram_ihp13_macro: no IHP macro with %0d words of %0d bits", Words, Width);
   end
@@ -427,22 +435,18 @@ module tc_sram_impl #(
     );
 
   end else if (NumWords == 256 && DataWidth == 32 && P1L1) begin: gen_256x32xBx1
-    logic [47:0] rdata48;
-
-    assign rdata_o = rdata48[31:0];
-
     tc_sram_ihp13_macro #(
-      .Width ( 48  ),
+      .Width ( 32  ),
       .Words ( 256 )
     ) i_macro (
       .clk_i,
-      .dly_i   ( impl_i         ),
-      .req_i   ( req_i          ),
-      .we_i    ( we_i           ),
-      .addr_i  ( addr_i[0]      ),
-      .wdata_i ( 48'(wdata_i[0]) ),
-      .bm_i    ( 48'(bm[0])     ),
-      .rdata_o ( rdata48        )
+      .dly_i   ( impl_i     ),
+      .req_i   ( req_i      ),
+      .we_i    ( we_i       ),
+      .addr_i  ( addr_i[0]  ),
+      .wdata_i ( wdata_i[0] ),
+      .bm_i    ( bm[0]      ),
+      .rdata_o ( rdata_o[0] )
     );
 
   end else if (NumWords == 1024 && DataWidth == 32 && P1L1) begin: gen_1024x32xBx1

@@ -33,3 +33,6 @@ source scripts/checkpoint.tcl
 source scripts/floorplan_util.tcl
 
 source scripts/init_tech.tcl
+
+# Half of the 24 cores, the machine is shared
+set_thread_count 12

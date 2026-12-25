@@ -21,15 +21,17 @@
 set CROC            i_croc_soc/i_croc
 set USER            i_croc_soc/i_user
 set IBEX            $CROC/i_core_wrap.i_ibex
-set SRAM            $CROC/gen_sram_bank
 set JTAG            $CROC/i_dmi_jtag
-set SRAM_512x32     gen_512x32xBx1.i_cut
+set SRAM_256x48     i_macro.gen_256x48.i_cut
+set CACHE_LO        {gen_Nx80xBx1.gen_segments\[0\].i_segment.i_lo.gen_tiles\[0\].}
+set CACHE_HI        {gen_Nx80xBx1.gen_segments\[0\].i_segment.i_hi.gen_tiles\[0\].}
 
-# memory banks
-set sram {\[0\].i_sram/}
-set bank0_sram0 $SRAM$sram$SRAM_512x32
-set sram {\[1\].i_sram/}
-set bank1_sram0 $SRAM$sram$SRAM_512x32
+# cache and revocation bitmap SRAMs
+set dcache_lo_sram  $CROC/i_data_cache.i_data_sram/$CACHE_LO$SRAM_256x48
+set dcache_hi_sram  $CROC/i_data_cache.i_data_sram/$CACHE_HI$SRAM_256x48
+set icache_lo_sram  $CROC/i_instruction_cache.i_data_sram/${CACHE_LO}i_macro.gen_1024x64.i_cut
+set icache_hi_sram  $CROC/i_instruction_cache.i_data_sram/${CACHE_HI}i_macro.gen_512x32.i_cut
+set bitmap_sram     $CROC/i_revoc_map_mem.i_bitmap_sram/gen_256x32xBx1.$SRAM_256x48
 
 # JTAG request and response CDCs
 # Goal: Find the async nets and their source and destination cells

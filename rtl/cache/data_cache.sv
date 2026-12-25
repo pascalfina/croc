@@ -117,6 +117,7 @@ module data_cache #(
     logic cap_flag_q, cap_flag_d;
     logic cap_flag_read_valid_q, cap_flag_read_valid_d;
     logic read_valid_q, read_valid_d;
+    logic lookup_hit_q, lookup_hit_d;
     logic hit_found;
     logic all_valid;
 
@@ -171,6 +172,7 @@ module data_cache #(
         cap_flag_d              = cap_flag_q;
         cap_flag_read_valid_d   = cap_flag_read_valid_q;
         read_valid_d            = 0;
+        lookup_hit_d            = lookup_hit_q;
 
         hit_found           = 0;
         all_valid           = 0;
@@ -229,12 +231,15 @@ module data_cache #(
                     end
     
                     state_d = CACHE_LOOKUP;
+                    lookup_hit_d = 1'b0;
 
-                    if (!obi_req_i.a.we) begin
-                        for (int way=0; way<NumWays; ++way) begin
-                            if (cache_meta_q[set_index][way].addr_tag == addr_tag
-                                && cache_meta_q[set_index][way].valid) begin
-                                selected_way_d = WayIndexWidth'(way);
+                    for (int way=0; way<NumWays; ++way) begin
+                        if (cache_meta_q[set_index][way].addr_tag == addr_tag
+                            && cache_meta_q[set_index][way].valid) begin
+                            selected_way_d = WayIndexWidth'(way);
+                            lookup_hit_d = 1'b1;
+
+                            if (!obi_req_i.a.we) begin
                                 sram_req[way] = 1'b1;
 
                                 if (obi_req_i.a.a_optional.is_cap_access) begin
@@ -254,8 +259,7 @@ module data_cache #(
             CACHE_LOOKUP: begin
                 hit_found = 0;
                 for (int way=0; way<NumWays; ++way) begin
-                    if (cache_meta_q[set_index][way].addr_tag == addr_tag 
-                        && cache_meta_q[set_index][way].valid) begin  // cache hit
+                    if (lookup_hit_q && WayIndexWidth'(way) == selected_way_q) begin  // cache hit
                         hit_found = 1;
 
                         selected_way_d = WayIndexWidth'(way);
@@ -264,8 +268,12 @@ module data_cache #(
                             
                             if (obi_is_cap_access_q) begin // cap store
                                 obi_rsp_o.gnt = 1'b1;
+                                obi_rsp_o.r.rid = obi_aid_q;
+                                obi_rsp_o.r.rdata = '0;
+                                obi_rsp_o.r.r_optional.ecc = ibex_mem_ecc_pkg::MemEccZeroEcc;
+                                obi_rsp_o.rvalid = 1;
                                 if (obi_req_i.req && obi_rsp_o.gnt) begin //second word already here we can already write to sram
-                                    sram_req[way] = 1; 
+                                    sram_req[way] = 1;
                                     cap_store_d.upper.data    = obi_req_i.a.wdata;
                                     cap_store_d.upper.ecc     = obi_req_i.a.a_optional.ecc;
                                     cap_store_d.upper.cap_tag = obi_req_i.a.a_optional.cap_tag;
@@ -275,13 +283,8 @@ module data_cache #(
                                     sram_req[way] = 1'b1;
                                     sram_we       = 1'b1;
                                     cache_meta_d[way].dirty = 1;
-                                    
-                                    // already send first response to boi bus second in idle
+
                                     obi_aid_d = obi_req_i.a.aid;
-                                    obi_rsp_o.r.rid = obi_aid_q;
-                                    obi_rsp_o.r.rdata = '0;
-                                    obi_rsp_o.r.r_optional.ecc = ibex_mem_ecc_pkg::MemEccZeroEcc;
-                                    obi_rsp_o.rvalid = 1;
                                     cap_flag_d = 1;
                                     state_d = IDLE; 
                                 end
@@ -369,10 +372,6 @@ module data_cache #(
 
 
                     obi_aid_d = obi_req_i.a.aid;
-                    obi_rsp_o.r.rid = obi_aid_q;
-                    obi_rsp_o.r.rdata = '0;
-                    obi_rsp_o.r.r_optional.ecc = ibex_mem_ecc_pkg::MemEccZeroEcc;
-                    obi_rsp_o.rvalid = 1; //already write response for the first request second response in idle
                     cap_flag_d = 1;
                     state_d = IDLE; 
                 end
@@ -581,6 +580,7 @@ module data_cache #(
                         cache_meta_d[selected_way_q].dirty = 0; //cache data and hyperram synchronized
                         cache_meta_d[selected_way_q].valid = 1; //data also valid
                         cache_meta_d[selected_way_q].addr_tag = addr_tag;
+                        lookup_hit_d = 1'b1;
 
                         if (selected_way_q != NumWays-1) begin //round robin way selection within a set
                             replace_way_d = selected_way_q + 1;
@@ -625,6 +625,7 @@ module data_cache #(
             cap_flag_q <= 0;
             cap_flag_read_valid_q <= 0;
             read_valid_q <= 0;
+            lookup_hit_q <= 0;
         end
         else begin
             obi_req_be_q <= obi_req_be_d;
@@ -636,6 +637,7 @@ module data_cache #(
             cap_flag_q <= cap_flag_d;
             cap_flag_read_valid_q <= cap_flag_read_valid_d;
             read_valid_q <= read_valid_d;
+            lookup_hit_q <= lookup_hit_d;
         end
         
     end
@@ -712,8 +714,7 @@ module data_cache #(
         .ready_i      (wb_fifo_out_ready)
     );
 
-    // sram physical memory for cache: at most one way is accessed per cycle,
-    // so all ways share one SRAM and the way selects its address range
+
 
     localparam int unsigned SramWords = NumWays * SramWordsPerWay;
     localparam int unsigned SramWayAddrWidth = $clog2(SramWords);

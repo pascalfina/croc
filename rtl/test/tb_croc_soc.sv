@@ -21,7 +21,7 @@ module tb_croc_soc #(
   parameter int unsigned DCacheSets      = 16,
   parameter int unsigned DCacheLineBytes = 64,
   parameter int unsigned ICacheWays      = 2,
-  parameter int unsigned ICacheSets      = 16,
+  parameter int unsigned ICacheSets      = 64,
   parameter int unsigned ICacheLineBytes = 64
 );
 

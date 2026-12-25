@@ -43,6 +43,8 @@ utl::report "###################################################################
 # Unset dont_touch on clock nets so CTS can insert buffers
 set clock_nets [get_nets -of_objects [get_pins -of_objects "*_reg" -filter "name == CLK"]]
 unset_dont_touch $clock_nets
+# CTS buffers the clock inputs of the HyperBus delay lines as well
+unset_dont_touch [hyperDelayCells]
 
 utl::report "Repair clock inverters"
 repair_clock_inverters
@@ -54,6 +56,7 @@ utl::report "Clock Tree Synthesis"
 clock_tree_synthesis -buf_list $ctsBuf -root_buf $ctsBufRoot \
                      -sink_clustering_enable \
                      -repair_clock_nets
+set_dont_touch [hyperDelayCells]
 
 # Legalize CTS cells
 utl::report "Detailed placement"
@@ -65,6 +68,15 @@ estimate_parasitics -placement
 
 # Propagate clocks now that we have a clock-tree
 set_propagated_clock [all_clocks]
+
+# The HyperBus IO is only timed once the clock tree exists (src/hyperbus.sdc). Removing the
+# false paths also removes the other exceptions on their pins, so they are applied again.
+for {set p 0} {$p < [hyperNumPhys]} {incr p} {
+    foreach path [hyperPreCtsPaths $p] {
+        unset_path_exceptions {*}$path
+    }
+    hyperExceptions $p
+}
 
 report_metrics "03_${proj_name}.cts_unrepaired"
 

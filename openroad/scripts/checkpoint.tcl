@@ -64,6 +64,8 @@ proc load_checkpoint {{checkpoint ""}} {
         set sdc [file rootname $name].sdc
         if {[file exists $sdc]} {read_sdc $sdc}
     } else {utl::report "Unsupported checkpoint type: $ext"}
+    # HyperBus helpers used by the stage scripts
+    uplevel #0 {source src/hyperbus.tcl}
 }
 
 proc load_checkpoint_def { checkpoint_name } {

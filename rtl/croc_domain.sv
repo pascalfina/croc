@@ -20,7 +20,7 @@ module croc_domain import croc_pkg::*; #(
   parameter int unsigned DCacheSets      = 16,
   parameter int unsigned DCacheLineBytes = 64,
   parameter int unsigned ICacheWays      = 2,
-  parameter int unsigned ICacheSets      = 16,
+  parameter int unsigned ICacheSets      = 64,
   parameter int unsigned ICacheLineBytes = 64
 ) (
   input  logic      clk_i,
@@ -141,8 +141,22 @@ module croc_domain import croc_pkg::*; #(
   assign xbar_mgr_obi_req[2] = core_data_obi_req;
   assign core_data_obi_rsp   = xbar_mgr_obi_rsp[2];
 
-  assign xbar_mgr_obi_req[3] = core_instr_obi_req;
-  assign core_instr_obi_rsp  = xbar_mgr_obi_rsp[3];
+  obi_cut #(
+    .ObiCfg       ( MgrObiCfg        ),
+    .obi_a_chan_t ( mgr_obi_a_chan_t ),
+    .obi_r_chan_t ( mgr_obi_r_chan_t ),
+    .obi_req_t    ( mgr_obi_req_t    ),
+    .obi_rsp_t    ( mgr_obi_rsp_t    ),
+    .BypassReq    ( 1'b0             ),
+    .BypassRsp    ( 1'b1             )
+  ) i_core_instr_cut (
+    .clk_i,
+    .rst_ni,
+    .sbr_port_req_i ( core_instr_obi_req  ),
+    .sbr_port_rsp_o ( core_instr_obi_rsp  ),
+    .mgr_port_req_o ( xbar_mgr_obi_req[3] ),
+    .mgr_port_rsp_i ( xbar_mgr_obi_rsp[3] )
+  );
 
   // ----------------------------------
   // Subordinate buses out of crossbar

@@ -21,7 +21,12 @@ source src/instances.tcl
 # As a default, drive multiple GPIO pads and be driven by one.
 # accomodate for driving up to 2 74HC pads plus a 5pF trace
 set_load [expr 2 * 5.0 + 5.0] [all_outputs]
-set_driving_cell [all_inputs] -lib_cell $ioDrivingCell -pin pad
+# The HyperRAM drives the HyperBus inputs, see src/hyperbus.sdc
+set drivenInputs {}
+foreach port [all_inputs] {
+    if {![string match hyper_* [get_name $port]]} { lappend drivenInputs $port }
+}
+set_driving_cell $drivenInputs -lib_cell $ioDrivingCell -pin pad
 
 # Not set in the Liberty files of the EZ cells; limiting fanout often reduces routing stress
 set_max_fanout 16 [current_design]
@@ -32,8 +37,8 @@ set_max_fanout 16 [current_design]
 ##################
 puts "Clocks..."
 
-# We target 100 MHz
-set TCK_SYS 10.0
+# We target 60 MHz
+set TCK_SYS 16.667
 create_clock -name clk_sys -period $TCK_SYS [get_ports clk_i]
 
 set TCK_JTG 25.0
@@ -41,6 +46,9 @@ create_clock -name clk_jtg -period $TCK_JTG [get_ports jtag_tck_i]
 
 set TCK_RTC 50.0
 create_clock -name clk_rtc -period $TCK_RTC [get_ports ref_clk_i]
+
+# HyperBus RWDS input clocks and HyperBus IO
+source src/hyperbus.sdc
 
 
 ##################################
@@ -54,7 +62,8 @@ create_clock -name clk_rtc -period $TCK_RTC [get_ports ref_clk_i]
 set_clock_groups -asynchronous -name clk_groups_async \
      -group {clk_rtc} \
      -group {clk_jtg} \
-     -group {clk_sys}
+     -group {clk_sys} \
+     -group [get_clocks clk_hyp_rwdsi*]
 
 # We set reasonable uncertainties in their transistion timing
 # and transition (rise/fall) times for all clocks (ns)
@@ -119,8 +128,8 @@ set_output_delay -min -add_delay -clock clk_sys [ expr $TCK_SYS * 0.10 ] [get_po
 set_output_delay -max -add_delay -clock clk_sys [ expr $TCK_SYS * 0.30 ] [get_ports {gpio*}]
 
 # The timing of these signals are not important but we want to keep them in-cycle
-set_output_delay -min -add_delay -clock clk_sys [ expr $TCK_SYS * 0.10 ] [get_ports {status_o unused*}]
-set_output_delay -max -add_delay -clock clk_sys [ expr $TCK_SYS * 0.10 ] [get_ports {status_o unused*}]
+set_output_delay -min -add_delay -clock clk_sys [ expr $TCK_SYS * 0.10 ] [get_ports status_o]
+set_output_delay -max -add_delay -clock clk_sys [ expr $TCK_SYS * 0.10 ] [get_ports status_o]
 
 
 ##########

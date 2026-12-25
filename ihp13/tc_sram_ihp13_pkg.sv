@@ -20,7 +20,7 @@ package tc_sram_ihp13_pkg;
 
   function automatic int unsigned macro_words(int unsigned width, int unsigned words);
     if (width == 48)    return 256;
-    if (width == 32)    return 512;
+    if (width == 32)    return (words >= 512) ? 512 : 256;
     if (words >= 2048)  return 2048;
     if (words >= 1024)  return 1024;
     if (words >=  512)  return 512;
@@ -48,7 +48,8 @@ package tc_sram_ihp13_pkg;
     if (records % pack != 0) return NoFit;
     case (bits * pack)
       48:      return (words % 256 != 0) ? NoFit : words / 256 * Area256x48;
-      32:      return (words % 512 != 0) ? NoFit : words / 512 * Area512x32;
+      32:      return (words % 256 != 0) ? NoFit :
+                      words / 512 * Area512x32 + words % 512 / 256 * Area256x48;
       default: return (words %  64 != 0) ? NoFit :
                       words / 2048 * Area2048x64 + words % 2048 / 1024 * Area1024x64 +
                       words % 1024 / 512 * Area512x64 + words % 512 / 256 * Area256x64 +
